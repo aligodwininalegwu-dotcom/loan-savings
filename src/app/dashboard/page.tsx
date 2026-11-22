@@ -44,7 +44,7 @@ export default async function Dashboard() {
               ) : (
                 <>
                   <p className="mt-3 text-slate-600">
-                    <span className="font-semibold text-gold-400">{naira(goal - balance)}</span> more to unlock loans.
+                    <span className="font-semibold text-brand-500">{naira(goal - balance)}</span> more to unlock loans.
                   </p>
                   <Link href="/dashboard/savings" className="btn mt-5">Add savings <ArrowUpRight size={16} /></Link>
                 </>
@@ -56,7 +56,7 @@ export default async function Dashboard() {
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
           <Reveal delay={0.08}>
             <div className="glass flex items-center gap-4 p-6">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-400/15 text-gold-400"><Clock size={22} /></span>
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-500/15 text-brand-500"><Clock size={22} /></span>
               <div>
                 <p className="text-sm text-slate-600">Deposits awaiting review</p>
                 <p className="font-display text-3xl font-extrabold text-slate-900">{txs}</p>
@@ -65,7 +65,7 @@ export default async function Dashboard() {
           </Reveal>
           <Reveal delay={0.14}>
             <div className="glass flex items-center gap-4 p-6">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-400/20 text-violet-400"><FileClock size={22} /></span>
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-500/15 text-brand-500"><FileClock size={22} /></span>
               <div>
                 <p className="text-sm text-slate-600">Loans awaiting review</p>
                 <p className="font-display text-3xl font-extrabold text-slate-900">{loans}</p>

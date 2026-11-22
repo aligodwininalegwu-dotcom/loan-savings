@@ -29,8 +29,8 @@ export function GoalRing({ value, goal, size = 200, label, sub }: { value: numbe
         <defs>
           <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#2df2b1" />
-            <stop offset="0.6" stopColor="#ffc857" />
-            <stop offset="1" stopColor="#ff6b8b" />
+            
+            <stop offset="1" stopColor="#7ff5d0" />
           </linearGradient>
         </defs>
         <circle cx="60" cy="60" r={r} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="10" />

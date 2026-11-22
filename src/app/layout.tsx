@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "TrustSave: Savings & Loans",
   description: "Save with us. Once you hit ₦50,000 in verified savings, you can apply for a loan.",
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#070826" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0a0f18" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -7,7 +7,7 @@
   html { color-scheme: dark; scroll-behavior: smooth; }
   body {
     @apply font-sans text-slate-800 antialiased;
-    background: #070826;
+    background: #0a0f18;
     min-height: 100vh;
   }
   h1, h2, h3 { @apply font-display tracking-tight text-slate-900; }
@@ -34,7 +34,7 @@
 
   .input {
     @apply w-full rounded-xl px-3.5 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400;
-    background: rgba(8, 9, 40, 0.55);
+    background: rgba(10, 15, 24, 0.6);
     border: 1px solid rgba(255, 255, 255, 0.14);
   }
   .input:hover { border-color: rgba(255, 255, 255, 0.28); }
@@ -70,15 +70,15 @@
   .btn-danger:active:not(:disabled) { transform: scale(0.97); }
 
   .label { @apply mb-1.5 block text-sm font-semibold text-slate-700; }
-  .gradient-text { background: linear-gradient(120deg, #2df2b1, #ffc857 60%, #ff6b8b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .gradient-text { background: linear-gradient(120deg, #2df2b1, #7ff5d0); -webkit-background-clip: text; background-clip: text; color: transparent; }
 }
 
 /* Animated aurora backdrop (fixed, behind everything) */
-.aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(120% 80% at 50% -10%, #17185f 0%, #070826 60%); }
+.aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: radial-gradient(120% 80% at 50% -10%, #16202f 0%, #0a0f18 60%); }
 .aurora i { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: 0.55; will-change: transform; }
-.aurora i:nth-child(1) { width: 52vmax; height: 52vmax; left: -12vmax; top: -14vmax; background: #7c6cff; animation: drift1 26s ease-in-out infinite; }
-.aurora i:nth-child(2) { width: 46vmax; height: 46vmax; right: -14vmax; top: 8vmax; background: #14e0b0; opacity: 0.38; animation: drift2 32s ease-in-out infinite; }
-.aurora i:nth-child(3) { width: 40vmax; height: 40vmax; left: 20vmax; bottom: -22vmax; background: #ff5c8a; opacity: 0.32; animation: drift3 38s ease-in-out infinite; }
+.aurora i:nth-child(1) { width: 52vmax; height: 52vmax; left: -12vmax; top: -14vmax; background: #3b4f7a; opacity: 0.30; animation: drift1 26s ease-in-out infinite; }
+.aurora i:nth-child(2) { width: 46vmax; height: 46vmax; right: -14vmax; top: 8vmax; background: #10b981; opacity: 0.18; animation: drift2 32s ease-in-out infinite; }
+.aurora i:nth-child(3) { width: 40vmax; height: 40vmax; left: 20vmax; bottom: -22vmax; background: #1f6f5c; opacity: 0.14; animation: drift3 38s ease-in-out infinite; }
 .aurora::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 26px 26px; mask-image: radial-gradient(70% 60% at 50% 30%, #000, transparent); }
 
 @media (prefers-reduced-motion: reduce) {

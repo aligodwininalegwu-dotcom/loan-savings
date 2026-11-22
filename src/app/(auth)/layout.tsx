@@ -21,7 +21,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </Float>
           <Float className="absolute left-16 top-20" delay={1.2} y={12}>
             <div className="glass flex items-center gap-3 !rounded-2xl px-4 py-3 text-sm">
-              <ShieldCheck className="text-violet-400" size={20} />
+              <ShieldCheck className="text-brand-500" size={20} />
               <span className="font-semibold text-slate-900">Two-step login on</span>
             </div>
           </Float>

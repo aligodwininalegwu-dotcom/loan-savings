@@ -28,7 +28,7 @@ export default function Home() {
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-10 lg:grid-cols-[1.1fr_0.9fr] lg:pt-16">
         <div>
           <p className="glass mb-6 inline-flex items-center gap-2 !rounded-full px-3.5 py-1.5 text-sm text-slate-700">
-            <Sparkles size={15} className="text-gold-400" /> Savings first. Loans when you qualify.
+            <Sparkles size={15} className="text-brand-500" /> Savings first. Loans when you qualify.
           </p>
           <h1 className="text-5xl font-extrabold leading-[1.02] sm:text-6xl lg:text-7xl">
             Save <span className="gradient-text">{"₦" + goal.toLocaleString()}</span>.
@@ -63,7 +63,7 @@ export default function Home() {
               />
             </div>
             <p className="mt-5 text-center text-sm text-slate-600">
-              <span className="font-semibold text-gold-400">₦11,500</span> to go. Then you can apply.
+              <span className="font-semibold text-brand-500">₦11,500</span> to go. Then you can apply.
             </p>
           </div>
           <Float className="absolute -left-6 -top-5 sm:-left-12" delay={0.2}>
@@ -74,7 +74,7 @@ export default function Home() {
           </Float>
           <Float className="absolute -bottom-6 -right-3 sm:-right-10" delay={1.4} y={12}>
             <div className="glass flex items-center gap-3 !rounded-2xl px-4 py-3 text-sm">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gold-400/20 text-gold-400"><LockKeyhole size={18} /></span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-500/15 text-brand-500"><LockKeyhole size={18} /></span>
               <div><p className="font-semibold text-slate-900">Loan unlocks at</p><p className="text-xs text-slate-500">{"₦" + goal.toLocaleString()}</p></div>
             </div>
           </Float>
@@ -118,21 +118,21 @@ export default function Home() {
           </Reveal>
           <Reveal delay={0.08}>
             <div className="glass h-full p-7">
-              <Fingerprint className="text-violet-400" size={28} />
+              <Fingerprint className="text-brand-500" size={28} />
               <h3 className="mt-3 text-lg font-bold">Two-step login</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">Add an authenticator app to your account. It&apos;s required for our admins.</p>
             </div>
           </Reveal>
           <Reveal delay={0.12}>
             <div className="glass h-full p-7">
-              <ScanFace className="text-gold-400" size={28} />
+              <ScanFace className="text-brand-500" size={28} />
               <h3 className="mt-3 text-lg font-bold">Face match on loans</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">Your live selfie is compared with your passport photo before an application is sent.</p>
             </div>
           </Reveal>
           <Reveal className="md:col-span-2" delay={0.16}>
             <div className="glass h-full p-7">
-              <LockKeyhole className="text-coral-400" size={28} />
+              <LockKeyhole className="text-brand-500" size={28} />
               <h3 className="mt-3 text-xl font-bold">Private by default</h3>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600">Receipts and photos are never public links. Only you and our verification team can open them, and every admin action is recorded in an audit log.</p>
             </div>
