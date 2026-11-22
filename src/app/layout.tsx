@@ -6,7 +6,7 @@ const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-disp
 const body = Figtree({ subsets: ["latin"], variable: "--font-body" });
 
 export const metadata: Metadata = {
-  title: "TrustSave: Savings & Loans",
+  title: "Kratos Vault: Savings & Loans",
   description: "Save with us. Once you hit ₦50,000 in verified savings, you can apply for a loan.",
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0a0f18" };

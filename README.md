@@ -1,4 +1,4 @@
-# TrustSave: Savings & Loans (Nigeria, ₦)
+# Kratos Vault: Savings & Loans (Nigeria, ₦)
 
 Next.js 14 (App Router) + TypeScript + Prisma + PostgreSQL. One app: UI and API routes together.
 

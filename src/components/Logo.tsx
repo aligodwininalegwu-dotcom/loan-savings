@@ -10,7 +10,7 @@ export function LogoMark({ size = 32 }: { size?: number }) {
         </linearGradient>
       </defs>
       <rect width="40" height="40" rx="12" fill="url(#lg)" />
-      <path d="M12 26c3 3.5 13 3.5 16-1.5 1.8-3-1-5.6-5-6.4-3.6-.7-6-1.9-5.2-4.3C18.8 10.8 25 10.5 28 13.5" fill="none" stroke="#04201a" strokeWidth="3" strokeLinecap="round" />
+      <path d="M14 11v18M14 20l11-9M16.5 18.2L26 29" fill="none" stroke="#04201a" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -19,7 +19,7 @@ export function Logo({ href = "/" }: { href?: string }) {
   return (
     <Link href={href} className="inline-flex items-center gap-2.5 font-display text-xl font-bold text-slate-900">
       <LogoMark />
-      TrustSave
+      Kratos Vault
     </Link>
   );
 }
