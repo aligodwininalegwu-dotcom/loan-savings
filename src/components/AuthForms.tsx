@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { api, Field, Msg } from "./ui";
+import { api, Field, Msg, PasswordInput } from "./ui";
 
 function useSubmit(fn: (d: Record<string, string>) => Promise<void>) {
   const [error, setError] = useState("");
@@ -29,7 +29,7 @@ export function LoginForm() {
   return (
     <form onSubmit={f.onSubmit} className="space-y-4">
       <Field label="Email"><input name="email" type="email" autoComplete="email" required className="input" /></Field>
-      <Field label="Password"><input name="password" type="password" autoComplete="current-password" required className="input" /></Field>
+      <Field label="Password"><PasswordInput autoComplete="current-password" /></Field>
       <Msg error={f.error} />
       <button className="btn w-full" disabled={f.busy}>{f.busy ? "Signing in…" : "Sign in"}</button>
       <div className="flex justify-between text-sm">
@@ -73,7 +73,7 @@ export function RegisterForm() {
       <Field label="Email"><input name="email" type="email" required className="input" /></Field>
       <Field label="Phone"><input name="phone" type="tel" placeholder="08012345678" required className="input" /></Field>
       <Field label="Password" hint="8+ characters with upper, lower, number and a symbol">
-        <input name="password" type="password" autoComplete="new-password" required className="input" />
+        <PasswordInput autoComplete="new-password" />
       </Field>
       <Msg error={f.error} />
       <button className="btn w-full" disabled={f.busy}>Create account</button>
@@ -108,7 +108,7 @@ export function ResetForm() {
   return (
     <form onSubmit={f.onSubmit} className="space-y-4">
       <Field label="New password" hint="8+ characters with upper, lower, number and a symbol">
-        <input name="password" type="password" autoComplete="new-password" required className="input" />
+        <PasswordInput autoComplete="new-password" />
       </Field>
       <Msg error={f.error} />
       <button className="btn w-full" disabled={f.busy || !token}>Set new password</button>

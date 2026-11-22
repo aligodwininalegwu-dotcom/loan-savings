@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 
 export async function api(url: string, init: RequestInit & { json?: unknown } = {}) {
@@ -19,6 +20,25 @@ export function Field({ label, children, hint }: { label: string; children: Reac
       <label className="label">{label}</label>
       {children}
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+    </div>
+  );
+}
+
+/** Password box with a show/hide eye button. */
+export function PasswordInput({ name = "password", autoComplete }: { name?: string; autoComplete?: string }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="relative">
+      <input name={name} type={show ? "text" : "password"} autoComplete={autoComplete} required className="input pr-11" />
+      <button
+        type="button"
+        onClick={() => setShow((s) => !s)}
+        aria-label={show ? "Hide password" : "Show password"}
+        aria-pressed={show}
+        className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-500 hover:text-slate-800"
+      >
+        {show ? <EyeOff size={18} /> : <Eye size={18} />}
+      </button>
     </div>
   );
 }
