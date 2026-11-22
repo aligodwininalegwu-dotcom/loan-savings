@@ -44,8 +44,8 @@ export function PasswordInput({ name = "password", autoComplete }: { name?: stri
 }
 
 export function Msg({ error, ok }: { error?: string; ok?: string }) {
-  if (error) return <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>;
-  if (ok) return <p className="rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-700">{ok}</p>;
+  if (error) return <p role="alert" className="rounded-xl bg-coral-400/15 px-3.5 py-2.5 text-sm text-coral-400 ring-1 ring-inset ring-coral-400/30">{error}</p>;
+  if (ok) return <p className="rounded-xl bg-brand-500/15 px-3.5 py-2.5 text-sm text-brand-500 ring-1 ring-inset ring-brand-500/30">{ok}</p>;
   return null;
 }
 
