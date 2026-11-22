@@ -23,7 +23,13 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
-  experimental: { serverComponentsExternalPackages: ["argon2"] },
+  experimental: {
+    serverComponentsExternalPackages: ["argon2"],
+    // Make sure argon2's prebuilt native binaries are shipped with every serverless function.
+    outputFileTracingIncludes: {
+      "/**/*": ["./node_modules/argon2/**/*", "./node_modules/node-gyp-build/**/*", "./node_modules/@phc/format/**/*"],
+    },
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
