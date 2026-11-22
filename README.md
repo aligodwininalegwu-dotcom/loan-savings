@@ -1,0 +1,56 @@
+# TrustSave: Savings & Loans (Nigeria, ₦)
+
+Next.js 14 (App Router) + TypeScript + Prisma + PostgreSQL. One app: UI and API routes together.
+
+## What it does
+- **Savings**: user sees the company account, transfers, uploads a receipt, presses "I have transferred". Balance changes only when an admin verifies.
+- **Loans**: need verified savings ≥ ₦50,000 (`MIN_SAVINGS_FOR_LOAN`), personal details, 1–3 guarantors, passport photo, and a live selfie that must match the passport.
+- **Admin**: verify/reject deposits, approve/reject loans (sees passport, selfie, match score, guarantors), activate/deactivate users, history, audit log, summary totals.
+
+## Security built in
+| Area | Implementation |
+|---|---|
+| Passwords | Argon2id; policy: 8+ chars, upper, lower, number, symbol |
+| Login | Generic errors, constant-ish timing, lock 15 min after 5 failures, rate limit per IP |
+| Sessions | Random token in httpOnly + SameSite=Lax (+Secure in prod) cookie; only its SHA-256 is stored in DB, so sessions are revocable |
+| Reset | 32-byte token, stored hashed, 30 min expiry, single use (atomic), all sessions revoked on success, same response whether email exists |
+| 2FA (TOTP) | Fully working: QR setup, confirm code, 8 one-time backup codes (hashed), secret encrypted with AES-256-GCM. **Mandatory for admins** (blocked from `/admin` and admin APIs until enabled), optional for users |
+| Uploads | Stored outside `/public`, type checked by file signature (not name), 5MB cap, random names, served only to owner/admin via `/api/files/[key]` |
+| Money | Admin decisions run in DB transactions with a `PENDING` guard, so no double-crediting |
+| Headers | CSP, HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy |
+| Audit | Auth events, deposits, loans, admin actions with IP + user agent |
+
+## Run it locally
+1. Install Node 20+ and get a Postgres database (free: neon.tech; copy both the pooled and direct strings).
+2. `cp .env.example .env` and fill in `DATABASE_URL`, `DIRECT_URL`, `ENCRYPTION_KEY` (command is in the file), bank details, admin email/password.
+3. ```bash
+   npm install
+   npx prisma migrate dev --name init
+   npm run db:seed
+   npm run dev
+   ```
+4. Open http://localhost:3000. Log in as the seeded admin, you'll be sent to set up 2FA first.
+
+Emails (password reset) print to the terminal until `RESEND_API_KEY` is set.
+
+## Facial verification
+`src/lib/face.ts` is the single integration point.
+- `FACE_PROVIDER=mock` always passes (**dev only**, refused in production).
+- `FACE_PROVIDER=rekognition`: run `npm i @aws-sdk/client-rekognition`, set `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`. Uses CompareFaces; passes at similarity ≥ `FACE_MATCH_THRESHOLD` (default 90).
+- A webcam snapshot is not true liveness detection. For anti-spoofing, add AWS Face Liveness or FaceIO before calling `compareFaces`.
+
+## Before going live (production checklist)
+- Replace the in-memory rate limiter in `src/lib/ratelimit.ts` with Redis/Upstash (serverless instances don't share memory).
+- Replace `src/lib/storage.ts` with S3 (private bucket) or Cloudinary authenticated delivery. Vercel's disk is not persistent.
+- Set a real email provider, `APP_URL` to your https domain, and a strong `ENCRYPTION_KEY`.
+- Change the seeded admin password; back up your database.
+- Get legal advice: lending/savings in Nigeria needs licensing (CBN/state money-lender rules) and NDPR data-protection compliance.
+
+## Structure
+```
+prisma/            schema + seed
+src/lib/           auth, crypto, totp, storage, face, audit, rate limit
+src/app/api/       auth, 2fa, savings, loans, admin, files
+src/app/(auth)/    login, register, forgot/reset password, 2FA login
+src/app/dashboard/ user area     src/app/admin/ admin area
+```

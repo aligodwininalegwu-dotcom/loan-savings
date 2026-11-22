@@ -1,0 +1,212 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum TxStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum LoanStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum DocumentType {
+  PASSPORT
+  RECEIPT
+  SELFIE
+  OTHER
+}
+
+enum FaceStatus {
+  PASSED
+  FAILED
+}
+
+model User {
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  passwordHash        String
+  firstName           String
+  lastName            String
+  phone               String
+  role                Role      @default(USER)
+  isActive            Boolean   @default(true)
+  isEmailVerified     Boolean   @default(false)
+  failedLoginAttempts Int       @default(0)
+  lockoutUntil        DateTime?
+  // 2FA (TOTP). Secret is stored AES-256-GCM encrypted (see lib/crypto.ts).
+  twoFactorSecret     String?
+  twoFactorEnabled    Boolean   @default(false)
+  backupCodeHashes    String[]
+  deletedAt           DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  savingsAccount      SavingsAccount?
+  savingsTransactions SavingsTransaction[] @relation("UserTx")
+  loanApplications    LoanApplication[]    @relation("UserLoans")
+  documents           Document[]
+  facialVerifications FacialVerification[]
+  resetTokens         PasswordResetToken[]
+  sessions            Session[]
+  auditLogs           AuditLog[]
+
+  @@index([role])
+  @@index([deletedAt])
+}
+
+model Session {
+  id             String   @id @default(cuid())
+  userId         String
+  tokenHash      String   @unique
+  twoFactorPassed Boolean @default(false)
+  ipAddress      String?
+  userAgent      String?
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model SavingsAccount {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  balance   Decimal  @default(0) @db.Decimal(14, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model SavingsTransaction {
+  id         String    @id @default(cuid())
+  userId     String
+  amount     Decimal   @db.Decimal(14, 2)
+  receiptUrl String
+  reference  String?
+  status     TxStatus  @default(PENDING)
+  adminNote  String?
+  verifiedBy String?
+  verifiedAt DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation("UserTx", fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+}
+
+model LoanApplication {
+  id              String     @id @default(cuid())
+  userId          String
+  amountRequested Decimal    @db.Decimal(14, 2)
+  purpose         String
+  address         String
+  occupation      String
+  monthlyIncome   Decimal    @db.Decimal(14, 2)
+  dateOfBirth     DateTime
+  status          LoanStatus @default(PENDING)
+  adminNote       String?
+  reviewedBy      String?
+  reviewedAt      DateTime?
+  createdAt       DateTime   @default(now())
+  user            User       @relation("UserLoans", fields: [userId], references: [id])
+  guarantors      Guarantor[]
+  facialVerifications FacialVerification[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Guarantor {
+  id                String          @id @default(cuid())
+  loanApplicationId String
+  fullName          String
+  phone             String
+  email             String?
+  relationship      String
+  address           String
+  createdAt         DateTime        @default(now())
+  loanApplication   LoanApplication @relation(fields: [loanApplicationId], references: [id], onDelete: Cascade)
+
+  @@index([loanApplicationId])
+}
+
+model Document {
+  id        String       @id @default(cuid())
+  userId    String
+  type      DocumentType
+  fileUrl   String
+  createdAt DateTime     @default(now())
+  user      User         @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+model FacialVerification {
+  id                String          @id @default(cuid())
+  userId            String
+  loanApplicationId String
+  passportImageUrl  String
+  selfieImageUrl    String
+  matchScore        Float
+  provider          String
+  status            FaceStatus
+  createdAt         DateTime        @default(now())
+  user              User            @relation(fields: [userId], references: [id])
+  loanApplication   LoanApplication @relation(fields: [loanApplicationId], references: [id])
+
+  @@index([userId])
+}
+
+// Private uploads (receipts, passports, selfies). Stored in Postgres so it works on serverless hosts.
+model StoredFile {
+  key       String   @id
+  mime      String
+  data      Bytes
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  entityType String?
+  entityId   String?
+  ipAddress  String?
+  userAgent  String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  user       User?    @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+}
