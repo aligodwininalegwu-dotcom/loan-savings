@@ -1,10 +1,10 @@
-﻿# TrustSave: Savings & Loans (Nigeria, â‚¦)
+# TrustSave: Savings & Loans (Nigeria, ₦)
 
 Next.js 14 (App Router) + TypeScript + Prisma + PostgreSQL. One app: UI and API routes together.
 
 ## What it does
 - **Savings**: user sees the company account, transfers, uploads a receipt, presses "I have transferred". Balance changes only when an admin verifies.
-- **Loans**: need verified savings â‰¥ â‚¦50,000 (`MIN_SAVINGS_FOR_LOAN`), personal details, 1â€“3 guarantors, passport photo, and a live selfie that must match the passport.
+- **Loans**: need verified savings ≥ ₦50,000 (`MIN_SAVINGS_FOR_LOAN`), personal details, 1–3 guarantors, passport photo, and a live selfie that must match the passport.
 - **Admin**: verify/reject deposits, approve/reject loans (sees passport, selfie, match score, guarantors), activate/deactivate users, history, audit log, summary totals.
 
 ## Security built in
@@ -36,7 +36,7 @@ Emails (password reset) print to the terminal until `RESEND_API_KEY` is set.
 ## Facial verification
 `src/lib/face.ts` is the single integration point.
 - `FACE_PROVIDER=mock` always passes (**dev only**, refused in production).
-- `FACE_PROVIDER=rekognition`: run `npm i @aws-sdk/client-rekognition`, set `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`. Uses CompareFaces; passes at similarity â‰¥ `FACE_MATCH_THRESHOLD` (default 90).
+- `FACE_PROVIDER=rekognition`: run `npm i @aws-sdk/client-rekognition`, set `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`. Uses CompareFaces; passes at similarity ≥ `FACE_MATCH_THRESHOLD` (default 90).
 - A webcam snapshot is not true liveness detection. For anti-spoofing, add AWS Face Liveness or FaceIO before calling `compareFaces`.
 
 ## Before going live (production checklist)
