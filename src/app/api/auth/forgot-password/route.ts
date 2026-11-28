@@ -21,7 +21,7 @@ export const POST = handler(async (req) => {
       data: { userId: user.id, tokenHash: sha256(token), expiresAt: new Date(Date.now() + config.resetTokenMinutes * 60_000) },
     });
     const link = `${config.appUrl}/reset-password?token=${token}`;
-    await sendMail(email, "Reset your password", `<p>Use this link within ${config.resetTokenMinutes} minutes:</p><p><a href="${link}">${link}</a></p><p>If you didn't ask for this, ignore this email.</p>`);
+    await sendMail(email, "Reset your Kratos Vault password", `<p>Use this link within ${config.resetTokenMinutes} minutes:</p><p><a href="${link}">${link}</a></p><p>If you didn't ask for this, ignore this email.</p>`);
     await audit(req, user.id, "auth.reset_requested", "User", user.id);
   } else {
     await audit(req, null, "auth.reset_requested_unknown", undefined, undefined, { email });

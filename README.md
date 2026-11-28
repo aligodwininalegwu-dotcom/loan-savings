@@ -31,7 +31,7 @@ Next.js 14 (App Router) + TypeScript + Prisma + PostgreSQL. One app: UI and API 
    ```
 4. Open http://localhost:3000. Log in as the seeded admin, you'll be sent to set up 2FA first.
 
-Emails (password reset) print to the terminal until `RESEND_API_KEY` is set.
+Password-reset emails: set `SMTP_USER` + `SMTP_PASS` (a Gmail address and a Google app password) or `RESEND_API_KEY` (verified domain). With neither, they print to the terminal in development and are not sent in production.
 
 ## Facial verification
 `src/lib/face.ts` is the single integration point.
