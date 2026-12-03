@@ -90,9 +90,10 @@ export function LoanForm() {
 
       <section className="card space-y-4">
         <h2 className="font-bold">Identity check</h2>
-        <Field label="Passport photograph" hint="Clear, front-facing JPG or PNG, max 4MB"><input name="passport" type="file" accept="image/jpeg,image/png" required className="input" /></Field>
+        <Field label="Passport photograph" hint="Close-up and front-facing, with your face filling a good part of the picture. JPG or PNG, max 4MB"><input name="passport" type="file" accept="image/jpeg,image/png" required className="input" /></Field>
         <div>
           <p className="label">Live selfie</p>
+          <p className="mb-2 text-xs text-slate-500">Hold the camera close, face it directly, and be alone in the picture.</p>
           {camOn ? (
             <div className="space-y-2">
               <video ref={video} autoPlay playsInline muted className="w-full max-w-sm rounded-lg bg-black" />

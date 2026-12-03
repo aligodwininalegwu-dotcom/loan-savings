@@ -10,7 +10,7 @@ import { PNG } from "pngjs";
 export type LocalResult = { passed: boolean; distance: number | null; reason?: string };
 
 type Img = { data: Uint8Array; width: number; height: number }; // RGB
-const MAX_SIDE = 800;
+const MAX_SIDE = 1280;
 const MAX_PIXELS = 40_000_000;
 
 export function decodeImage(buf: Buffer): Img {
@@ -24,20 +24,25 @@ export function decodeImage(buf: Buffer): Img {
   return shrink(p.data, p.width, p.height, 4);
 }
 
-/** Box-averages down to MAX_SIDE and returns RGB. */
+/** Area-averages down so the longer side is at most MAX_SIDE (never enlarges) and returns RGB. */
 function shrink(src: Uint8Array, w: number, h: number, channels: number): Img {
-  const step = Math.max(1, Math.ceil(Math.max(w, h) / MAX_SIDE));
-  const width = Math.floor(w / step);
-  const height = Math.floor(h / step);
+  const scale = Math.min(1, MAX_SIDE / Math.max(w, h));
+  const width = Math.max(1, Math.round(w * scale));
+  const height = Math.max(1, Math.round(h * scale));
   const data = new Uint8Array(width * height * 3);
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++)
+  for (let y = 0; y < height; y++) {
+    const y0 = Math.floor((y * h) / height);
+    const y1 = Math.max(y0 + 1, Math.floor(((y + 1) * h) / height));
+    for (let x = 0; x < width; x++) {
+      const x0 = Math.floor((x * w) / width);
+      const x1 = Math.max(x0 + 1, Math.floor(((x + 1) * w) / width));
       for (let c = 0; c < 3; c++) {
         let sum = 0;
-        for (let dy = 0; dy < step; dy++)
-          for (let dx = 0; dx < step; dx++) sum += src[((y * step + dy) * w + x * step + dx) * channels + c];
-        data[(y * width + x) * 3 + c] = sum / (step * step);
+        for (let sy = y0; sy < y1; sy++) for (let sx = x0; sx < x1; sx++) sum += src[(sy * w + sx) * channels + c];
+        data[(y * width + x) * 3 + c] = sum / ((y1 - y0) * (x1 - x0));
       }
+    }
+  }
   return { data, width, height };
 }
 
@@ -147,10 +152,10 @@ export async function matchFaces(passport: Buffer, selfie: Buffer, maxDistance: 
   }
   const inPassport = await findFaces(a);
   if (!inPassport.length)
-    return { passed: false, distance: null, reason: "We couldn't find a face in your passport photograph. Upload a clear, front-facing one." };
+    return { passed: false, distance: null, reason: "We couldn't see your face clearly in your passport photograph. Upload a close-up, front-facing one where your face fills a good part of the picture." };
   const inSelfie = await findFaces(b);
   if (!inSelfie.length)
-    return { passed: false, distance: null, reason: "We couldn't find your face in the selfie. Retake it in good light, facing the camera." };
+    return { passed: false, distance: null, reason: "We couldn't see your face clearly in the selfie. Move closer, face the camera and retake it in good light." };
   // A second face of comparable size means someone else is in the picture.
   if (inSelfie.length > 1 && area(inSelfie[1]) > area(inSelfie[0]) * 0.25)
     return { passed: false, distance: null, reason: "More than one face is in your selfie. Retake it alone." };
