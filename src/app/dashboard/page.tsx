@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import { config, naira } from "@/lib/config";
 import { requireUser } from "@/lib/session";
 import { CountUp, GoalRing, Reveal } from "@/components/motion";
+import { day } from "@/components/Schedule";
+import { fromKobo, summarise } from "@/lib/repayment";
 
 export default async function Dashboard() {
   const u = await requireUser();
@@ -15,6 +17,12 @@ export default async function Dashboard() {
   const balance = Number(acct?.balance ?? 0);
   const goal = config.minSavingsForLoan;
   const eligible = balance >= goal;
+  const open = await db.loanApplication.findFirst({
+    where: { userId: u.id, disbursedAt: { not: null }, closedAt: null },
+    include: { installments: true, repayments: true },
+  });
+  const due = open ? summarise(open) : null;
+  const hasLoan = (await db.loanApplication.count({ where: { userId: u.id, status: "APPROVED", closedAt: null } })) > 0;
 
   return (
     <div className="space-y-6">
@@ -36,7 +44,12 @@ export default async function Dashboard() {
             <div className="text-center sm:text-left">
               <p className="text-sm font-semibold text-slate-600">Verified savings</p>
               <p className="font-display text-4xl font-extrabold text-slate-900">{naira(balance)}</p>
-              {eligible ? (
+              {hasLoan ? (
+                <>
+                  <p className="mt-3 text-slate-600">You have a loan in progress. You can apply again once it&apos;s fully repaid.</p>
+                  <Link href="/dashboard/loans" className="btn mt-5">View your loan <ArrowUpRight size={16} /></Link>
+                </>
+              ) : eligible ? (
                 <>
                   <p className="mt-3 text-slate-600">You&apos;ve reached the goal. You can apply for a loan.</p>
                   <Link href="/dashboard/loans/apply" className="btn mt-5">Apply for a loan <ArrowUpRight size={16} /></Link>
@@ -74,6 +87,22 @@ export default async function Dashboard() {
           </Reveal>
         </div>
       </div>
+
+      {due?.next && (
+        <Reveal delay={0.08}>
+          <Link href="/dashboard/loans" className="glass flex flex-wrap items-center justify-between gap-3 p-5 transition duration-300 hover:-translate-y-0.5 hover:bg-white/10">
+            <span className="text-slate-900">
+              {due.overdue ? (
+                <><b className="text-coral-400">{naira(fromKobo(due.overdue))} overdue</b> on your loan</>
+              ) : (
+                <>Next loan payment <b>{naira(fromKobo(due.next.owing))}</b> due {day(due.next.dueDate)}</>
+              )}
+              <span className="block text-sm text-slate-500">{naira(fromKobo(due.outstanding))} left to repay</span>
+            </span>
+            <ArrowUpRight className="text-slate-500" size={18} />
+          </Link>
+        </Reveal>
+      )}
 
       <Reveal delay={0.1}>
         <Link href="/dashboard/savings" className="glass flex items-center justify-between gap-4 p-5 transition duration-300 hover:-translate-y-0.5 hover:bg-white/10">

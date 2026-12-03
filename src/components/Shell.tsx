@@ -44,7 +44,7 @@ export function Shell({ name, links, children }: { name: string; links: { href: 
 
 export function StatusBadge({ s }: { s: string }) {
   const c =
-    s === "VERIFIED" || s === "APPROVED"
+    s === "VERIFIED" || s === "APPROVED" || s === "REPAID"
       ? "bg-brand-500/15 text-brand-500 ring-brand-500/30"
       : s === "REJECTED"
         ? "bg-coral-400/15 text-coral-400 ring-coral-400/30"

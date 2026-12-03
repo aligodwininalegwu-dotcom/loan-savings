@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { db } from "@/lib/db";
 import { naira } from "@/lib/config";
 import { ActionButton } from "@/components/ui";
@@ -11,8 +12,18 @@ export default async function Admin() {
     db.loanApplication.groupBy({ by: ["status"], _count: true, _sum: { amountRequested: true } }),
   ]);
 
+  const [toPayOut, toVerify] = await Promise.all([
+    db.loanApplication.count({ where: { status: "APPROVED", disbursedAt: null } }),
+    db.repayment.count({ where: { status: "PENDING" } }),
+  ]);
+
   return (
     <div className="space-y-6">
+      {(toPayOut > 0 || toVerify > 0) && (
+        <Link href="/admin/loans" className="card block font-semibold">
+          {toVerify} repayment{toVerify === 1 ? "" : "s"} to verify and {toPayOut} approved loan{toPayOut === 1 ? "" : "s"} waiting for payout. Open loans
+        </Link>
+      )}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="card"><p className="text-sm text-slate-500">Total verified savings</p><p className="text-2xl font-bold">{naira(totals._sum.balance?.toString() ?? 0)}</p></div>
         <div className="card"><p className="text-sm text-slate-500">Customers</p><p className="text-2xl font-bold">{userCount}</p></div>

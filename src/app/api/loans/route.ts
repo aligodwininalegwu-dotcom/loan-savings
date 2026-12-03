@@ -43,6 +43,8 @@ export const POST = handler(async (req) => {
     return fail(`You need a verified savings balance of at least ₦${config.minSavingsForLoan.toLocaleString()} to apply`, 403);
   if (await db.loanApplication.findFirst({ where: { userId: user.id, status: "PENDING" } }))
     return fail("You already have a pending loan application", 409);
+  if (await db.loanApplication.findFirst({ where: { userId: user.id, status: "APPROVED", closedAt: null } }))
+    return fail("You can apply again once your current loan is fully repaid", 409);
 
   const form = await req.formData();
   let data;

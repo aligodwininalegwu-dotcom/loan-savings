@@ -25,6 +25,11 @@ enum LoanStatus {
   REJECTED
 }
 
+enum RepayFrequency {
+  WEEKLY
+  MONTHLY
+}
+
 enum DocumentType {
   PASSPORT
   RECEIPT
@@ -60,6 +65,7 @@ model User {
   savingsAccount      SavingsAccount?
   savingsTransactions SavingsTransaction[] @relation("UserTx")
   loanApplications    LoanApplication[]    @relation("UserLoans")
+  repayments          Repayment[]          @relation("UserRepayments")
   documents           Document[]
   facialVerifications FacialVerification[]
   resetTokens         PasswordResetToken[]
@@ -137,10 +143,52 @@ model LoanApplication {
   reviewedBy      String?
   reviewedAt      DateTime?
   createdAt       DateTime   @default(now())
+  // Set when the admin records that the money was paid out. Repayment terms are fixed at that moment.
+  disbursedAt     DateTime?
+  disbursedBy     String?
+  payoutReference String?
+  interestPercent Decimal?        @db.Decimal(5, 2)
+  totalRepayable  Decimal?        @db.Decimal(14, 2)
+  frequency       RepayFrequency?
+  closedAt        DateTime?
+  version         Int             @default(0) // bumped to lock the row while a repayment is verified
   user            User       @relation("UserLoans", fields: [userId], references: [id])
   guarantors      Guarantor[]
   facialVerifications FacialVerification[]
+  installments    Installment[]
+  repayments      Repayment[]
 
+  @@index([userId])
+  @@index([status])
+}
+
+model Installment {
+  id                String          @id @default(cuid())
+  loanApplicationId String
+  number            Int
+  dueDate           DateTime
+  amount            Decimal         @db.Decimal(14, 2)
+  loanApplication   LoanApplication @relation(fields: [loanApplicationId], references: [id], onDelete: Cascade)
+
+  @@unique([loanApplicationId, number])
+}
+
+model Repayment {
+  id                String          @id @default(cuid())
+  loanApplicationId String
+  userId            String
+  amount            Decimal         @db.Decimal(14, 2)
+  receiptUrl        String
+  reference         String?
+  status            TxStatus        @default(PENDING)
+  adminNote         String?
+  verifiedBy        String?
+  verifiedAt        DateTime?
+  createdAt         DateTime        @default(now())
+  loanApplication   LoanApplication @relation(fields: [loanApplicationId], references: [id])
+  user              User            @relation("UserRepayments", fields: [userId], references: [id])
+
+  @@index([loanApplicationId])
   @@index([userId])
   @@index([status])
 }

@@ -15,6 +15,13 @@ export default async function Apply() {
         <p>You need at least {naira(config.minSavingsForLoan)} in verified savings. You have {naira(balance)}. <Link className="text-brand-700 underline" href="/dashboard/savings">Add savings</Link></p>
       </div>
     );
+  if (await db.loanApplication.count({ where: { userId: u.id, status: "APPROVED", closedAt: null } }))
+    return (
+      <div className="card">
+        <h1 className="mb-2 text-xl font-bold">You have a loan in progress</h1>
+        <p>You can apply again once it&apos;s fully repaid. <Link className="text-brand-700 underline" href="/dashboard/loans">View your loan</Link></p>
+      </div>
+    );
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Loan application</h1>

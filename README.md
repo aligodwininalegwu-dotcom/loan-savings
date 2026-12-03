@@ -5,6 +5,7 @@ Next.js 14 (App Router) + TypeScript + Prisma + PostgreSQL. One app: UI and API 
 ## What it does
 - **Savings**: user sees the company account, transfers, uploads a receipt, presses "I have transferred". Balance changes only when an admin verifies.
 - **Loans**: need verified savings ≥ ₦50,000 (`MIN_SAVINGS_FOR_LOAN`), personal details, 1–3 guarantors, passport photo, and a live selfie that must match the passport.
+- **Repayments**: after approval the admin sends the money from their bank, then records the payout with a flat interest %, number of payments and weekly/monthly frequency. Customers see the schedule, pay and upload receipts; verified payments fill the oldest installments first. No new loan until the current one is cleared. The app moves no money.
 - **Admin**: verify/reject deposits, approve/reject loans (sees passport, selfie, match score, guarantors), activate/deactivate users, history, audit log, summary totals.
 
 ## Security built in
