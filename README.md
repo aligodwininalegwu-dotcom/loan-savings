@@ -35,7 +35,8 @@ Password-reset emails: set `SMTP_USER` + `SMTP_PASS` (a Gmail address and a Goog
 
 ## Facial verification
 `src/lib/face.ts` is the single integration point.
-- `FACE_PROVIDER=mock` always passes (**dev only**, refused in production).
+- `FACE_PROVIDER=local` (default): free, self-hosted open-source matching (`src/lib/face-local.ts`). Photos never leave the server. Passes at face distance ≤ `FACE_LOCAL_MAX_DISTANCE` (0.55).
+- `FACE_PROVIDER=mock` always passes (**development only**; production ignores it and uses `local`).
 - `FACE_PROVIDER=rekognition`: run `npm i @aws-sdk/client-rekognition`, set `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`. Uses CompareFaces; passes at similarity ≥ `FACE_MATCH_THRESHOLD` (default 90).
 - A webcam snapshot is not true liveness detection. For anti-spoofing, add AWS Face Liveness or FaceIO before calling `compareFaces`.
 

@@ -30,6 +30,8 @@ const schema = z.object({
     .max(3),
 });
 
+export const maxDuration = 60; // the first face check after a quiet spell loads the models
+
 export const POST = handler(async (req) => {
   const user = await requireApiUser();
   const rl = limited(req, "loan", 5, 60 * 60_000, user.id);
@@ -65,8 +67,10 @@ export const POST = handler(async (req) => {
 
   const face = await compareFaces(passport.buffer, selfie.buffer);
   if (!face.passed) {
+    // Don't keep photos from a rejected attempt.
+    await db.storedFile.deleteMany({ where: { key: { in: [passport.key, selfie.key] } } });
     await audit(req, user.id, "loan.face_failed", "User", user.id, { score: face.score, provider: face.provider });
-    return fail("Your selfie does not match your passport photo. Please retake it in good light.", 422);
+    return fail(face.reason ?? "Your selfie does not match your passport photo. Please retake it in good light.", 422);
   }
 
   const loan = await db.$transaction(async (tx) => {

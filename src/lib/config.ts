@@ -10,6 +10,7 @@ export const config = {
   sessionDays: 7,
   resetTokenMinutes: 30,
   faceThreshold: Number(process.env.FACE_MATCH_THRESHOLD ?? 90),
+  faceMaxDistance: Number(process.env.FACE_LOCAL_MAX_DISTANCE || 0.55),
 };
 
 export const naira = (n: number | string | { toString(): string }) =>

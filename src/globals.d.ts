@@ -1,4 +1,5 @@
 declare module "*.css";
+declare module "@vladmandic/face-api/dist/face-api.node-wasm.js";
 
 // Minimal typing for the parts of nodemailer used in lib/mail.ts.
 declare module "nodemailer" {

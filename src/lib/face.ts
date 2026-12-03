@@ -1,6 +1,6 @@
 import { config } from "./config";
 
-export type FaceResult = { score: number; provider: string; passed: boolean };
+export type FaceResult = { score: number; provider: string; passed: boolean; reason?: string };
 
 /**
  * FACIAL VERIFICATION INTEGRATION POINT
@@ -10,15 +10,19 @@ export type FaceResult = { score: number; provider: string; passed: boolean };
  * stored in FacialVerification. Loans with a FAILED match are rejected before creation.
  *
  * Providers (FACE_PROVIDER env):
+ *  - "local" (default): free, self-hosted matching, see face-local.ts. score = (1 - distance) * 100.
  *  - "rekognition": AWS Rekognition CompareFaces (needs `npm i @aws-sdk/client-rekognition`
  *     and AWS_* env vars). Similarity is 0-100; we require >= FACE_MATCH_THRESHOLD.
- *  - "mock": DEV ONLY. Always passes with score 99 so the flow can be tested. Refused in production.
+ *  - "mock": DEVELOPMENT ONLY, always passes. In production it is ignored and "local" is used.
  *
- * NOTE: a selfie from getUserMedia proves a camera, not true liveness. For real anti-spoofing
- * add Rekognition Face Liveness or FaceIO and call it before compareFaces().
+ * NOTE: a selfie from getUserMedia proves a camera, not true liveness; a photo held up to the
+ * camera can pass. Admins should still look at both pictures before approving a loan.
  */
 export async function compareFaces(passport: Buffer, selfie: Buffer): Promise<FaceResult> {
-  const provider = process.env.FACE_PROVIDER ?? "mock";
+  let provider = process.env.FACE_PROVIDER || "local";
+  if (provider === "mock" && process.env.NODE_ENV === "production") provider = "local";
+
+  if (provider === "mock") return { score: 99, provider, passed: true };
 
   if (provider === "rekognition") {
     // Loaded lazily so the SDK is only required when this provider is selected.
@@ -32,8 +36,7 @@ export async function compareFaces(passport: Buffer, selfie: Buffer): Promise<Fa
     return { score, provider, passed: score >= config.faceThreshold };
   }
 
-  // The mock approves everyone. In production it only runs if someone explicitly opts in (demo sites).
-  if (process.env.NODE_ENV === "production" && process.env.ALLOW_MOCK_FACE !== "true")
-    throw new Error("Face matching is not configured. Set FACE_PROVIDER=rekognition (or ALLOW_MOCK_FACE=true for a demo only).");
-  return { score: 99, provider: "mock", passed: true };
+  const { matchFaces } = await import("./face-local");
+  const r = await matchFaces(passport, selfie, config.faceMaxDistance);
+  return { score: r.distance === null ? 0 : Math.max(0, (1 - r.distance) * 100), provider: "local", passed: r.passed, reason: r.reason };
 }

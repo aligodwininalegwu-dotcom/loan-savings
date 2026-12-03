@@ -58,7 +58,13 @@ export default async function Admin() {
                     <div className="flex items-center gap-2">
                       <a href={`/api/files/${fv.passportImageUrl}`} target="_blank" rel="noreferrer" className="btn-ghost">Passport</a>
                       <a href={`/api/files/${fv.selfieImageUrl}`} target="_blank" rel="noreferrer" className="btn-ghost">Selfie</a>
-                      <span className="text-xs">Match {fv.matchScore.toFixed(1)}% ({fv.provider})</span>
+                      {fv.provider === "mock" ? (
+                        <span className="text-xs font-semibold text-coral-400">Faces NOT checked. Compare them yourself.</span>
+                      ) : fv.provider === "local" ? (
+                        <span className="text-xs">Auto match passed (distance {(1 - fv.matchScore / 100).toFixed(2)}, lower is closer). Still compare.</span>
+                      ) : (
+                        <span className="text-xs">Match {fv.matchScore.toFixed(1)}% ({fv.provider})</span>
+                      )}
                     </div>
                   )}
                 </div>
