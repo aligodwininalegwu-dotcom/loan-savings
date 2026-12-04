@@ -2,12 +2,14 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { config, naira } from "@/lib/config";
 import { requireUser } from "@/lib/session";
+import { fromKobo } from "@/lib/repayment";
+import { savingsPosition } from "@/lib/savings";
 import { LoanForm } from "@/components/LoanForm";
 
 export default async function Apply() {
   const u = await requireUser();
-  const acct = await db.savingsAccount.findUnique({ where: { userId: u.id } });
-  const balance = Number(acct?.balance ?? 0);
+  const p = await savingsPosition(u.id);
+  const balance = fromKobo(p.balance - p.held); // money already asked back doesn't count
   if (balance < config.minSavingsForLoan)
     return (
       <div className="card">

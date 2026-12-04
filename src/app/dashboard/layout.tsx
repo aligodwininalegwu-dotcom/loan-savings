@@ -9,6 +9,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
       links={[
         { href: "/dashboard", label: "Overview" },
         { href: "/dashboard/savings", label: "Savings" },
+        { href: "/dashboard/withdraw", label: "Withdraw" },
         { href: "/dashboard/loans", label: "Loans" },
         ...(u.twoFactorEnabled ? [] : [{ href: "/account/security", label: "Enable 2FA" }]),
         ...(u.role === "ADMIN" ? [{ href: "/admin", label: "Admin" }] : []),

@@ -12,6 +12,7 @@ export default async function Admin() {
     db.loanApplication.groupBy({ by: ["status"], _count: true, _sum: { amountRequested: true } }),
   ]);
 
+  const toSend = await db.withdrawal.count({ where: { status: "PENDING" } });
   const [toPayOut, toVerify] = await Promise.all([
     db.loanApplication.count({ where: { status: "APPROVED", disbursedAt: null } }),
     db.repayment.count({ where: { status: "PENDING" } }),
@@ -19,6 +20,11 @@ export default async function Admin() {
 
   return (
     <div className="space-y-6">
+      {toSend > 0 && (
+        <Link href="/admin/withdrawals" className="card block font-semibold">
+          {toSend} withdrawal{toSend === 1 ? "" : "s"} waiting to be sent. Open withdrawals
+        </Link>
+      )}
       {(toPayOut > 0 || toVerify > 0) && (
         <Link href="/admin/loans" className="card block font-semibold">
           {toVerify} repayment{toVerify === 1 ? "" : "s"} to verify and {toPayOut} approved loan{toPayOut === 1 ? "" : "s"} waiting for payout. Open loans

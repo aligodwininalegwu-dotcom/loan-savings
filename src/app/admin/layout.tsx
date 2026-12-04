@@ -9,6 +9,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
       links={[
         { href: "/admin", label: "Review queue" },
         { href: "/admin/loans", label: "Loans & repayments" },
+        { href: "/admin/withdrawals", label: "Withdrawals" },
         { href: "/admin/users", label: "Users" },
         { href: "/admin/transactions", label: "History" },
         { href: "/admin/audit", label: "Audit log" },

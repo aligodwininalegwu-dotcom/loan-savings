@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/session";
 import { CountUp, GoalRing, Reveal } from "@/components/motion";
 import { day } from "@/components/Schedule";
 import { fromKobo, summarise } from "@/lib/repayment";
+import { savingsPosition } from "@/lib/savings";
 
 export default async function Dashboard() {
   const u = await requireUser();
@@ -16,7 +17,9 @@ export default async function Dashboard() {
   ]);
   const balance = Number(acct?.balance ?? 0);
   const goal = config.minSavingsForLoan;
-  const eligible = balance >= goal;
+  const position = await savingsPosition(u.id);
+  const counting = fromKobo(position.balance - position.held); // money already asked back doesn't count
+  const eligible = counting >= goal;
   const open = await db.loanApplication.findFirst({
     where: { userId: u.id, disbursedAt: { not: null }, closedAt: null },
     include: { installments: true, repayments: true },
@@ -57,7 +60,7 @@ export default async function Dashboard() {
               ) : (
                 <>
                   <p className="mt-3 text-slate-600">
-                    <span className="font-semibold text-brand-500">{naira(goal - balance)}</span> more to unlock loans.
+                    <span className="font-semibold text-brand-500">{naira(goal - counting)}</span> more to unlock loans.
                   </p>
                   <Link href="/dashboard/savings" className="btn mt-5">Add savings <ArrowUpRight size={16} /></Link>
                 </>

@@ -4,6 +4,8 @@ import { audit } from "@/lib/audit";
 import { config } from "@/lib/config";
 import { compareFaces } from "@/lib/face";
 import { fail, handler, json, limited } from "@/lib/http";
+import { toKobo } from "@/lib/repayment";
+import { lockSavings, savingsPosition } from "@/lib/savings";
 import { requireApiUser } from "@/lib/session";
 import { saveUpload, UploadError } from "@/lib/storage";
 
@@ -38,8 +40,9 @@ export const POST = handler(async (req) => {
   if (rl) return rl;
 
   // Eligibility is checked on the server; the UI check is only a convenience.
-  const account = await db.savingsAccount.findUnique({ where: { userId: user.id } });
-  if (!account || Number(account.balance) < config.minSavingsForLoan)
+  const position = await savingsPosition(user.id);
+  const short = (p: { balance: number; held: number }) => p.balance - p.held < toKobo(config.minSavingsForLoan);
+  if (short(position))
     return fail(`You need a verified savings balance of at least ₦${config.minSavingsForLoan.toLocaleString()} to apply`, 403);
   if (await db.loanApplication.findFirst({ where: { userId: user.id, status: "PENDING" } }))
     return fail("You already have a pending loan application", 409);
@@ -76,6 +79,10 @@ export const POST = handler(async (req) => {
   }
 
   const loan = await db.$transaction(async (tx) => {
+    // Re-check with the savings row locked: a withdrawal or second application may have arrived meanwhile.
+    await lockSavings(tx, user.id);
+    const now = await savingsPosition(user.id, tx);
+    if (short(now) || now.hasOpenLoan) throw fail("Your savings or loan status changed. Refresh the page and try again.", 409);
     const l = await tx.loanApplication.create({
       data: {
         userId: user.id,
@@ -106,7 +113,7 @@ export const POST = handler(async (req) => {
       },
     });
     return l;
-  });
+  }, { timeout: 20_000 });
   await audit(req, user.id, "loan.submitted", "LoanApplication", loan.id, { amount: data.amountRequested });
   return json({ ok: true, id: loan.id }, 201);
 });
