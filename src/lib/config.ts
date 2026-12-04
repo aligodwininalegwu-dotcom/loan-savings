@@ -7,7 +7,7 @@ export const config = {
     accountNumber: process.env.COMPANY_ACCOUNT_NUMBER ?? "0000000000",
   },
   /** Public address customers write to about their personal data. */
-  contactEmail: process.env.COMPANY_CONTACT_EMAIL?.trim() || "",
+  contactEmail: process.env.COMPANY_CONTACT_EMAIL?.trim() || "jembeaondolumunjoel@gmail.com",
   lockout: { maxAttempts: 5, minutes: 15 },
   sessionDays: 7,
   resetTokenMinutes: 30,
