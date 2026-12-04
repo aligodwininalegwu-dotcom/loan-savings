@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/session";
 import { fromKobo, summarise } from "@/lib/repayment";
 import { StatusBadge } from "@/components/Shell";
 import { RepayForm } from "@/components/RepaymentForms";
+import { PaymentList } from "@/components/PaymentList";
 import { day, ProgressBar, ScheduleTable } from "@/components/Schedule";
 
 export default async function Loans() {
@@ -58,14 +59,7 @@ export default async function Loans() {
             {l.repayments.length > 0 && (
               <div className="card">
                 <h2 className="mb-2 font-bold">Your payments</h2>
-                <ul className="divide-y text-sm">
-                  {l.repayments.map((p) => (
-                    <li key={p.id} className="flex items-center justify-between gap-2 py-2">
-                      <div><p className="font-medium">{naira(p.amount.toString())}</p><p className="text-xs text-slate-500">{day(p.createdAt)}{p.adminNote ? ` · ${p.adminNote}` : ""}</p></div>
-                      <StatusBadge s={p.status} />
-                    </li>
-                  ))}
-                </ul>
+                <PaymentList payments={l.repayments} />
               </div>
             )}
           </section>

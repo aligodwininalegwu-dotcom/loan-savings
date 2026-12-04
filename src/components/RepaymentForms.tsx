@@ -3,6 +3,54 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, Field, Msg } from "./ui";
 
+/** Admin: record money already received from a borrower (cash, or a transfer with no uploaded receipt). */
+export function RecordPaymentForm({ loanId, name, owed, pending, today, earliest }: { loanId: string; name: string; owed: number; pending: number; today: string; earliest: string }) {
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [ok, setOk] = useState("");
+  const [busy, setBusy] = useState(false);
+  const money = (n: number) => "₦" + n.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (
+    <form
+      className="space-y-3 rounded-xl border p-4"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
+        const d = Object.fromEntries(new FormData(form)) as Record<string, string>;
+        if (!window.confirm(`Record ${money(Number(d.amount))} received from ${name}? It comes off their balance straight away.`)) return;
+        setError(""); setOk(""); setBusy(true);
+        try {
+          await api(`/api/admin/loans/${loanId}/payments`, { method: "POST", json: { ...d, reference: d.reference || undefined } });
+          setOk("Payment recorded.");
+          form.reset();
+          router.refresh();
+        } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
+      }}
+    >
+      <h3 className="font-bold">Record a payment you received</h3>
+      {pending > 0 && (
+        <p className="rounded-xl bg-gold-400/15 px-3.5 py-2.5 text-sm text-gold-400">
+          {name} has {money(pending)} in uploaded receipts waiting. If this is the same money, verify the receipt instead, or it will be counted twice.
+        </p>
+      )}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Field label="Amount received (₦)"><input name="amount" type="number" min={0.01} max={owed} step="0.01" required className="input" /></Field>
+        <Field label="How it was paid">
+          <select name="method" required defaultValue="CASH" className="input">
+            <option value="CASH">Cash</option>
+            <option value="TRANSFER">Bank transfer</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </Field>
+        <Field label="Date received"><input name="paidOn" type="date" required defaultValue={today} min={earliest} max={today} className="input" /></Field>
+        <Field label="Receipt number or note (optional)"><input name="reference" maxLength={80} className="input" /></Field>
+      </div>
+      <Msg error={error} ok={ok} />
+      <button className="btn" disabled={busy}>{busy ? "Saving…" : "Record payment"}</button>
+    </form>
+  );
+}
+
 /** Admin: record that the loan money has been sent, and fix the repayment terms. */
 export function PayoutForm({ loanId, principal, today }: { loanId: string; principal: number; today: string }) {
   const router = useRouter();

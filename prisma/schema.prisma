@@ -178,13 +178,16 @@ model Repayment {
   loanApplicationId String
   userId            String
   amount            Decimal         @db.Decimal(14, 2)
-  receiptUrl        String
+  receiptUrl        String? // empty for payments the admin records directly
   reference         String?
   status            TxStatus        @default(PENDING)
   adminNote         String?
   verifiedBy        String?
   verifiedAt        DateTime?
   createdAt         DateTime        @default(now())
+  recordedByAdmin   Boolean         @default(false)
+  method            String? // CASH, TRANSFER or OTHER (admin-recorded)
+  paidOn            DateTime? // day the money was received (admin-recorded)
   loanApplication   LoanApplication @relation(fields: [loanApplicationId], references: [id])
   user              User            @relation("UserRepayments", fields: [userId], references: [id])
 

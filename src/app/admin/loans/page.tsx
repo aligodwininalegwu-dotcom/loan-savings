@@ -3,7 +3,8 @@ import { naira } from "@/lib/config";
 import { requireUser } from "@/lib/session";
 import { fromKobo, lagosDay, summarise } from "@/lib/repayment";
 import { ActionButton } from "@/components/ui";
-import { PayoutForm } from "@/components/RepaymentForms";
+import { PayoutForm, RecordPaymentForm } from "@/components/RepaymentForms";
+import { PaymentList } from "@/components/PaymentList";
 import { day, ProgressBar, ScheduleTable } from "@/components/Schedule";
 
 export default async function AdminLoans() {
@@ -12,7 +13,7 @@ export default async function AdminLoans() {
     db.loanApplication.findMany({ where: { status: "APPROVED", disbursedAt: null }, include: { user: true }, orderBy: { reviewedAt: "asc" } }),
     db.repayment.findMany({ where: { status: "PENDING" }, include: { user: true }, orderBy: { createdAt: "asc" } }),
     db.loanApplication.findMany({ where: { disbursedAt: { not: null }, closedAt: null }, include: { user: true, installments: true, repayments: true }, orderBy: { disbursedAt: "asc" } }),
-    db.loanApplication.findMany({ where: { closedAt: { not: null } }, include: { user: true }, orderBy: { closedAt: "desc" }, take: 50 }),
+    db.loanApplication.findMany({ where: { closedAt: { not: null } }, include: { user: true, repayments: true }, orderBy: { closedAt: "desc" }, take: 50 }),
   ]);
   const books = running.map((l) => ({ l, s: summarise(l) })).sort((a, b) => b.s.overdue - a.s.overdue);
   const outstanding = books.reduce((t, b) => t + b.s.outstanding, 0);
@@ -75,6 +76,15 @@ export default async function AdminLoans() {
                 <ProgressBar paid={s.paid} total={s.total} />
                 <p className="text-xs text-slate-500">{l.user.phone} · lent {naira(l.amountRequested.toString())} on {day(l.disbursedAt!)} at {Number(l.interestPercent)}%{l.payoutReference ? ` · ref ${l.payoutReference}` : ""}</p>
                 <ScheduleTable rows={s.rows} />
+                <RecordPaymentForm
+                  loanId={l.id}
+                  name={`${l.user.firstName} ${l.user.lastName}`}
+                  owed={fromKobo(s.outstanding)}
+                  pending={fromKobo(s.pending)}
+                  today={lagosDay()}
+                  earliest={lagosDay(l.disbursedAt!)}
+                />
+                {l.repayments.length > 0 && <div><h3 className="mb-1 font-bold">Payments</h3><PaymentList payments={l.repayments} admin /></div>}
               </div>
             </details>
           ))}
@@ -84,9 +94,14 @@ export default async function AdminLoans() {
       {repaid.length > 0 && (
         <section className="card">
           <h2 className="mb-2 font-bold">Fully repaid</h2>
-          <ul className="divide-y text-sm">
-            {repaid.map((l) => <li key={l.id} className="py-2">{l.user.firstName} {l.user.lastName} · {naira(l.totalRepayable?.toString() ?? 0)} · closed {day(l.closedAt!)}</li>)}
-          </ul>
+          <div className="space-y-2">
+            {repaid.map((l) => (
+              <details key={l.id} className="rounded-xl border p-3 text-sm">
+                <summary className="cursor-pointer">{l.user.firstName} {l.user.lastName} · {naira(l.totalRepayable?.toString() ?? 0)} · closed {day(l.closedAt!)}</summary>
+                <div className="mt-2"><PaymentList payments={l.repayments} admin /></div>
+              </details>
+            ))}
+          </div>
         </section>
       )}
     </div>

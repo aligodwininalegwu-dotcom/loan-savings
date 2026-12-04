@@ -46,7 +46,7 @@ export function StatusBadge({ s }: { s: string }) {
   const c =
     s === "VERIFIED" || s === "APPROVED" || s === "REPAID"
       ? "bg-brand-500/15 text-brand-500 ring-brand-500/30"
-      : s === "REJECTED"
+      : s === "REJECTED" || s === "REVERSED"
         ? "bg-coral-400/15 text-coral-400 ring-coral-400/30"
         : "bg-gold-400/15 text-gold-400 ring-gold-400/30";
   return <span className={`rounded-full px-2.5 py-1 text-xs font-bold ring-1 ring-inset ${c}`}>{s[0] + s.slice(1).toLowerCase()}</span>;
