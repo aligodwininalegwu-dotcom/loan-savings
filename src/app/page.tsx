@@ -154,6 +154,7 @@ export default function Home() {
 
       <footer className="border-t border-white/10 py-8 text-center text-sm text-slate-500">
         <Logo /> <p className="mt-3">© {new Date().getFullYear()} Kratos Vault. Savings and loans for Nigeria.</p>
+        <p className="mt-2"><Link href="/privacy" className="underline hover:text-slate-900">Privacy notice</Link></p>
       </footer>
     </div>
   );

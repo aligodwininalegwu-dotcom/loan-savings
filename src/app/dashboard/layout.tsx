@@ -1,5 +1,7 @@
 import { Shell } from "@/components/Shell";
 import { requireUser } from "@/lib/session";
+import { AcceptPrivacy } from "@/components/Consent";
+import { PRIVACY_VERSION } from "@/lib/privacy";
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const u = await requireUser();
@@ -15,7 +17,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         ...(u.role === "ADMIN" ? [{ href: "/admin", label: "Admin" }] : []),
       ]}
     >
-      {children}
+      {u.role === "USER" && u.privacyVersion !== PRIVACY_VERSION ? <AcceptPrivacy /> : children}
     </Shell>
   );
 }

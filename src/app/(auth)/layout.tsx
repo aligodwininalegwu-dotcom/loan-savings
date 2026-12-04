@@ -31,6 +31,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div className="mx-auto w-full max-w-md">
         <div className="mb-6 text-center lg:hidden"><Logo /></div>
         <div className="glass p-7 sm:p-8">{children}</div>
+        <p className="mt-4 text-center text-xs text-slate-500"><a href="/privacy" className="underline hover:text-slate-900">Privacy notice</a></p>
       </div>
     </main>
   );

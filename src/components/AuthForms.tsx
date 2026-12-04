@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { api, Field, Msg, PasswordInput } from "./ui";
+import { ConsentBox, PrivacyLink } from "./Consent";
 
 function useSubmit(fn: (d: Record<string, string>) => Promise<void>) {
   const [error, setError] = useState("");
@@ -61,7 +62,7 @@ export function TwoFactorLoginForm() {
 export function RegisterForm() {
   const router = useRouter();
   const f = useSubmit(async (d) => {
-    await api("/api/auth/register", { method: "POST", json: d });
+    await api("/api/auth/register", { method: "POST", json: { ...d, acceptPrivacy: d.acceptPrivacy === "on" } });
     router.push("/login?registered=1");
   });
   return (
@@ -75,6 +76,7 @@ export function RegisterForm() {
       <Field label="Password" hint="8+ characters with upper, lower, number and a symbol">
         <PasswordInput autoComplete="new-password" />
       </Field>
+      <ConsentBox name="acceptPrivacy">I have read the <PrivacyLink /> and agree to my information being used as it describes.</ConsentBox>
       <Msg error={f.error} />
       <button className="btn w-full" disabled={f.busy}>Create account</button>
       <p className="text-center text-sm">Have an account? <Link href="/login" className="text-brand-700 hover:underline">Sign in</Link></p>

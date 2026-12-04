@@ -3,8 +3,10 @@ import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { fail, handler, json, limited } from "@/lib/http";
 import { hashPassword, passwordSchema } from "@/lib/password";
+import { PRIVACY_VERSION } from "@/lib/privacy";
 
 const schema = z.object({
+  acceptPrivacy: z.literal(true, { message: "Please agree to the Privacy Notice" }),
   email: z.string().trim().toLowerCase().email().max(254),
   password: passwordSchema,
   firstName: z.string().trim().min(1).max(60),
@@ -26,9 +28,11 @@ export const POST = handler(async (req) => {
       firstName: d.firstName,
       lastName: d.lastName,
       phone: d.phone,
+      privacyVersion: PRIVACY_VERSION,
+      privacyAcceptedAt: new Date(),
       savingsAccount: { create: {} },
     },
   });
-  await audit(req, user.id, "auth.register", "User", user.id);
+  await audit(req, user.id, "auth.register", "User", user.id, { privacyVersion: PRIVACY_VERSION });
   return json({ ok: true }, 201);
 });

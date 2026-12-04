@@ -59,6 +59,8 @@ model User {
   role                Role      @default(USER)
   isActive            Boolean   @default(true)
   isEmailVerified     Boolean   @default(false)
+  privacyAcceptedAt   DateTime?
+  privacyVersion      String?
   failedLoginAttempts Int       @default(0)
   lockoutUntil        DateTime?
   // 2FA (TOTP). Secret is stored AES-256-GCM encrypted (see lib/crypto.ts).
@@ -179,6 +181,8 @@ model LoanApplication {
   totalRepayable  Decimal?        @db.Decimal(14, 2)
   frequency       RepayFrequency?
   closedAt        DateTime?
+  consentAt       DateTime? // applicant agreed to the face check and confirmed guarantors' permission
+  consentVersion  String?
   version         Int             @default(0) // bumped to lock the row while a repayment is verified
   user            User       @relation("UserLoans", fields: [userId], references: [id])
   guarantors      Guarantor[]

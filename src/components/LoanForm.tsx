@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { api, Field, Msg } from "./ui";
+import { ConsentBox, PrivacyLink } from "./Consent";
 
 type G = { fullName: string; phone: string; email: string; relationship: string; address: string };
 const blank: G = { fullName: "", phone: "", email: "", relationship: "", address: "" };
@@ -49,6 +50,7 @@ export function LoanForm() {
         const data = {
           amountRequested: fd.get("amountRequested"), purpose: fd.get("purpose"), address: fd.get("address"),
           occupation: fd.get("occupation"), monthlyIncome: fd.get("monthlyIncome"), dateOfBirth: fd.get("dateOfBirth"), guarantors,
+          consentFace: fd.get("consentFace") === "on", consentGuarantors: fd.get("consentGuarantors") === "on",
         };
         const body = new FormData();
         body.set("data", JSON.stringify(data));
@@ -109,6 +111,12 @@ export function LoanForm() {
             <button type="button" className="btn-ghost" onClick={startCam}>Open camera</button>
           )}
         </div>
+      </section>
+
+      <section className="card space-y-3">
+        <h2 className="font-bold">Your agreement</h2>
+        <ConsentBox name="consentFace">I agree to my passport photograph and selfie being compared automatically to check my identity, and kept with my application, as the <PrivacyLink /> describes.</ConsentBox>
+        <ConsentBox name="consentGuarantors">My guarantors have agreed to be named, and to my giving Kratos Vault their details.</ConsentBox>
       </section>
 
       <Msg error={error} />

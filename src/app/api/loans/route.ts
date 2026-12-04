@@ -4,6 +4,7 @@ import { audit } from "@/lib/audit";
 import { config } from "@/lib/config";
 import { compareFaces } from "@/lib/face";
 import { fail, handler, json, limited } from "@/lib/http";
+import { PRIVACY_VERSION } from "@/lib/privacy";
 import { toKobo } from "@/lib/repayment";
 import { lockSavings, savingsPosition } from "@/lib/savings";
 import { requireApiUser } from "@/lib/session";
@@ -12,6 +13,8 @@ import { saveUpload, UploadError } from "@/lib/storage";
 const phone = z.string().trim().regex(/^(\+234|0)[789][01]\d{8}$/, "Enter a valid Nigerian phone number");
 
 const schema = z.object({
+  consentFace: z.literal(true, { message: "Please agree to the face check" }),
+  consentGuarantors: z.literal(true, { message: "Please confirm your guarantors agreed" }),
   amountRequested: z.coerce.number().min(10_000).max(50_000_000),
   purpose: z.string().trim().min(5).max(500),
   address: z.string().trim().min(5).max(300),
@@ -86,6 +89,8 @@ export const POST = handler(async (req) => {
     const l = await tx.loanApplication.create({
       data: {
         userId: user.id,
+        consentAt: new Date(),
+        consentVersion: PRIVACY_VERSION,
         amountRequested: data.amountRequested,
         purpose: data.purpose,
         address: data.address,
