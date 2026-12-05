@@ -37,7 +37,7 @@ Next.js 14 (App Router) + TypeScript + Prisma + PostgreSQL. One app: UI and API 
 Password-reset emails: set `SMTP_USER` + `SMTP_PASS` (a Gmail address and a Google app password) or `RESEND_API_KEY` (verified domain). With neither, they print to the terminal in development and are not sent in production.
 
 ## Backups
-`npm run backup` (or double-click `Backup Kratos Vault.cmd`) writes an encrypted copy of the database to `<your user folder>/KratosVaultBackups` and keeps the newest 30. It needs `BACKUP_KEY` in `.env`; store a copy of that key elsewhere. To recover: create an empty database, run `npx prisma migrate deploy` against it, set `RESTORE_DATABASE_URL`, then `npm run restore -- <file>`. 2FA secrets in a backup are encrypted with the site's `ENCRYPTION_KEY`; if that is lost, users must set up 2FA again.
+`npm run backup` (or double-click `Backup Kratos Vault.cmd`) writes an encrypted copy of the database to `<your user folder>/KratosVaultBackups` and keeps the newest 30. It retries 5 times, logs to `backup-log.txt`, and leaves a "backup FAILED" note beside the project folder if all fail. On the developer's PC a Windows task, "Kratos Vault daily backup", runs `scripts/backup-daily.cmd` at 13:00 (or when the PC is next on and signed in). It needs `BACKUP_KEY` in `.env`; store a copy of that key elsewhere. To recover: create an empty database, run `npx prisma migrate deploy` against it, set `RESTORE_DATABASE_URL`, then `npm run restore -- <file>`. 2FA secrets in a backup are encrypted with the site's `ENCRYPTION_KEY`; if that is lost, users must set up 2FA again.
 
 ## Facial verification
 `src/lib/face.ts` is the single integration point.
