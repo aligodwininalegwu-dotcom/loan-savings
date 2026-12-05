@@ -277,6 +277,16 @@ model StoredFile {
   createdAt DateTime @default(now())
 }
 
+// The account customers pay into. One row (id "main"), edited by an admin inside the app.
+model CompanyAccount {
+  id            String   @id @default("main")
+  bankName      String
+  accountName   String
+  accountNumber String
+  updatedBy     String
+  updatedAt     DateTime @updatedAt
+}
+
 model AuditLog {
   id         String   @id @default(cuid())
   userId     String?

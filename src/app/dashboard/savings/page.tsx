@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { getCompanyAccount } from "@/lib/company";
 import { config, naira } from "@/lib/config";
 import { requireUser } from "@/lib/session";
 import { SavingsForm } from "@/components/SavingsForm";
@@ -7,7 +8,7 @@ import { StatusBadge } from "@/components/Shell";
 export default async function Savings() {
   const u = await requireUser();
   const txs = await db.savingsTransaction.findMany({ where: { userId: u.id }, orderBy: { createdAt: "desc" }, take: 50 });
-  const c = config.company;
+  const c = await getCompanyAccount();
   return (
     <div className="grid gap-5 md:grid-cols-2">
       <div className="space-y-5">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { getCompanyAccount } from "@/lib/company";
 import { config, naira } from "@/lib/config";
 import { requireUser } from "@/lib/session";
 import { fromKobo, summarise } from "@/lib/repayment";
@@ -18,7 +19,7 @@ export default async function Loans() {
   const running = loans.filter((l) => l.disbursedAt && !l.closedAt);
   const awaiting = loans.some((l) => l.status === "APPROVED" && !l.disbursedAt);
   const busy = awaiting || running.length > 0 || loans.some((l) => l.status === "PENDING");
-  const c = config.company;
+  const c = await getCompanyAccount();
 
   return (
     <div className="space-y-5">

@@ -8,6 +8,7 @@ Next.js 14 (App Router) + TypeScript + Prisma + PostgreSQL. One app: UI and API 
 - **Repayments**: after approval the admin sends the money from their bank, then records the payout with a flat interest %, number of payments and weekly/monthly frequency. Customers see the schedule, pay and upload receipts; verified payments fill the oldest installments first. The admin can also record cash or transfer payments directly, and reverse one typed in by mistake (kept in the audit trail). No new loan until the current one is cleared. The app moves no money.
 - **Withdrawals**: customers ask for savings back (password required); the admin sends the money from their bank and marks it sent, or rejects it. While a loan application or loan is open, the loan minimum stays locked.
 - **Privacy**: `/privacy` notice; consent required at sign-up (existing customers are asked on next visit) and on each loan application (face check, guarantors' permission). Set `COMPANY_CONTACT_EMAIL`. Bump `PRIVACY_VERSION` in `src/lib/privacy.ts` when the notice changes. Have a lawyer review it.
+- **Company account**: the admin sets the pay-in account at `/admin/company` (password + 2FA code, audit logged, admins emailed). It overrides the `COMPANY_*` environment values, which are only the starting default.
 - **Admin**: verify/reject deposits, approve/reject loans (sees passport, selfie, match score, guarantors), activate/deactivate users, history, audit log, summary totals.
 
 ## Security built in

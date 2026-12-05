@@ -7,7 +7,7 @@ import type { Prisma, PrismaClient } from "@prisma/client";
 /** Tables in the order they must be restored (parents first). Sign-in sessions and reset links are left out on purpose. */
 export const TABLES = [
   "user", "savingsAccount", "savingsTransaction", "loanApplication", "installment", "repayment",
-  "withdrawal", "guarantor", "document", "facialVerification", "storedFile", "auditLog",
+  "withdrawal", "guarantor", "document", "facialVerification", "storedFile", "companyAccount", "auditLog",
 ] as const;
 export type Table = (typeof TABLES)[number];
 export type Backup = { takenAt: string; tables: Record<Table, Record<string, unknown>[]> };
