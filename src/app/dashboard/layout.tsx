@@ -13,6 +13,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         { href: "/dashboard/savings", label: "Savings" },
         { href: "/dashboard/withdraw", label: "Withdraw" },
         { href: "/dashboard/loans", label: "Loans" },
+        { href: "/account/password", label: "Password" },
         ...(u.twoFactorEnabled ? [] : [{ href: "/account/security", label: "Enable 2FA" }]),
         ...(u.role === "ADMIN" ? [{ href: "/admin", label: "Admin" }] : []),
       ]}

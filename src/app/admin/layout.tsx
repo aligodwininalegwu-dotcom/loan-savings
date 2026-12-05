@@ -13,6 +13,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         { href: "/admin/users", label: "Users" },
         { href: "/admin/transactions", label: "History" },
         { href: "/admin/audit", label: "Audit log" },
+        { href: "/account/password", label: "Password" },
       ]}
     >
       {children}
