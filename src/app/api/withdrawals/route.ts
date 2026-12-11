@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { naira } from "@/lib/config";
 import { fail, handler, json, limited } from "@/lib/http";
-import { sendMail } from "@/lib/mail";
+import { notifyAdmins, notifyUser, personName } from "@/lib/notify";
 import { esc } from "@/lib/mail-text";
 import { verifyPassword } from "@/lib/password";
 import { fromKobo, toKobo } from "@/lib/repayment";
@@ -47,10 +47,18 @@ export const POST = handler(async (req) => {
   if (!result.id) return fail(`You can withdraw up to ${naira(fromKobo(result.available!))} right now`, 422);
 
   await audit(req, user.id, "withdrawal.requested", "Withdrawal", result.id, { amount: d.amount });
-  await sendMail(
-    user.email,
-    "Kratos Vault: withdrawal requested",
-    `<p>Hello ${esc(user.firstName)},</p><p>A withdrawal of ${naira(d.amount)} to ${esc(d.bankName)}, account ending ${d.accountNumber.slice(-4)}, was requested on your account.</p><p>If this wasn't you, cancel it on your Savings page, change your password and contact us at once.</p>`,
-  );
+  const last4 = d.accountNumber.slice(-4);
+  await notifyUser(user.id, {
+    title: "Withdrawal requested",
+    body: `${naira(d.amount)} to ${d.bankName} ····${last4}. If this wasn't you, cancel it now.`,
+    href: "/dashboard/withdraw",
+    email: { subject: "withdrawal requested", text: `A withdrawal of ${naira(d.amount)} to ${esc(d.bankName)}, account ending ${last4}, was requested on your account.<br><br>If this wasn't you, cancel it on your Withdraw page, change your password and contact us at once.` },
+  });
+  await notifyAdmins({
+    title: `New withdrawal request: ${naira(d.amount)}`,
+    body: `${personName(user)} to ${d.bankName} ····${last4}.`,
+    href: "/admin/withdrawals",
+    email: { subject: "new withdrawal to send", text: `${esc(personName(user))} asked to withdraw ${naira(d.amount)}. Open Withdrawals to check the account and send it.` },
+  });
   return json({ ok: true, id: result.id }, 201);
 });

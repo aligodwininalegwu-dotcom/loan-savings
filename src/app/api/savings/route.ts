@@ -2,6 +2,9 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { fail, handler, json, limited } from "@/lib/http";
+import { naira } from "@/lib/config";
+import { esc } from "@/lib/mail-text";
+import { notifyAdmins, notifyUser, personName } from "@/lib/notify";
 import { requireApiUser } from "@/lib/session";
 import { saveUpload, UploadError } from "@/lib/storage";
 
@@ -32,5 +35,17 @@ export const POST = handler(async (req) => {
     return t.savingsTransaction.create({ data: { userId: user.id, amount: amt, receiptUrl: saved.key, reference } });
   });
   await audit(req, user.id, "savings.submitted", "SavingsTransaction", tx.id, { amount: amt });
+  await notifyUser(user.id, {
+    title: "Deposit received",
+    body: `${naira(amt)} is waiting to be verified. We'll tell you when it's done.`,
+    href: "/dashboard/savings",
+    email: { subject: "we received your deposit", text: `We received your deposit of ${naira(amt)}. It will be added to your savings once our team has checked your receipt.` },
+  });
+  await notifyAdmins({
+    title: `New deposit: ${naira(amt)}`,
+    body: `${personName(user)} uploaded a receipt to be verified.`,
+    href: "/admin",
+    email: { subject: "new deposit to verify", text: `${esc(personName(user))} deposited ${naira(amt)} and uploaded a receipt. Open the review queue to verify it.` },
+  });
   return json({ ok: true, id: tx.id }, 201);
 });

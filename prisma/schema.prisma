@@ -76,6 +76,7 @@ model User {
   loanApplications    LoanApplication[]    @relation("UserLoans")
   repayments          Repayment[]          @relation("UserRepayments")
   withdrawals         Withdrawal[]         @relation("UserWithdrawals")
+  notifications       Notification[]
   documents           Document[]
   facialVerifications FacialVerification[]
   resetTokens         PasswordResetToken[]
@@ -285,6 +286,21 @@ model CompanyAccount {
   accountNumber String
   updatedBy     String
   updatedAt     DateTime @updatedAt
+}
+
+// What shows in the bell. Each row belongs to exactly one person.
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  title     String
+  body      String
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+  @@index([userId, createdAt])
 }
 
 model AuditLog {

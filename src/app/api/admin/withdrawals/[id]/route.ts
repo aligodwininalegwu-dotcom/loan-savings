@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { config, naira } from "@/lib/config";
 import { fail, handler, json } from "@/lib/http";
-import { sendMail } from "@/lib/mail";
+import { notifyAdmins, notifyUser, personName } from "@/lib/notify";
 import { esc } from "@/lib/mail-text";
 import { toKobo } from "@/lib/repayment";
 import { lockSavings, savingsPosition } from "@/lib/savings";
@@ -44,12 +44,11 @@ export const POST = (req: Request, { params }: { params: { id: string } }) =>
     if (result === "short") return fail("The customer's savings no longer cover this. Reject it with a note.", 409);
 
     await audit(r, admin.id, `withdrawal.${decision.toLowerCase()}`, "Withdrawal", params.id, { amount: result.amount.toString() });
-    await sendMail(
-      result.user.email,
-      decision === "PAID" ? "Kratos Vault: your withdrawal has been sent" : "Kratos Vault: your withdrawal was not approved",
-      decision === "PAID"
-        ? `<p>Hello ${esc(result.user.firstName)},</p><p>${naira(result.amount.toString())} has been sent to ${esc(result.bankName)}, account ending ${result.accountNumber.slice(-4)}.</p>`
-        : `<p>Hello ${esc(result.user.firstName)},</p><p>Your withdrawal of ${naira(result.amount.toString())} was not approved. Reason: ${esc(note!)}</p><p>The money stays in your savings.</p>`,
-    );
+    const amount = naira(result.amount.toString());
+    const last4 = result.accountNumber.slice(-4);
+    await notifyUser(result.userId, decision === "PAID"
+      ? { title: "Withdrawal sent", body: `${amount} has been sent to ${result.bankName} ····${last4}.`, href: "/dashboard/withdraw", email: { subject: "your withdrawal has been sent", text: `${amount} has been sent to ${esc(result.bankName)}, account ending ${last4}.` } }
+      : { title: "Withdrawal not approved", body: `${amount}: ${note}. The money stays in your savings.`, href: "/dashboard/withdraw", email: { subject: "your withdrawal was not approved", text: `Your withdrawal of ${amount} was not approved. Reason: ${esc(note!)}<br><br>The money stays in your savings.` } });
+    await notifyAdmins({ title: `Withdrawal ${decision === "PAID" ? "sent" : "rejected"}`, body: `${amount} for ${personName(result.user)}.`, href: "/admin/withdrawals" });
     return json({ ok: true });
   })(req);

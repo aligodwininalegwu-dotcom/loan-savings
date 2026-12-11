@@ -1,6 +1,8 @@
 import { db } from "@/lib/db";
 import { audit } from "@/lib/audit";
 import { fail, handler, json } from "@/lib/http";
+import { naira } from "@/lib/config";
+import { notifyAdmins, personName } from "@/lib/notify";
 import { requireApiUser } from "@/lib/session";
 
 export const POST = (req: Request, { params }: { params: { id: string } }) =>
@@ -9,5 +11,7 @@ export const POST = (req: Request, { params }: { params: { id: string } }) =>
     const upd = await db.withdrawal.updateMany({ where: { id: params.id, userId: user.id, status: "PENDING" }, data: { status: "CANCELLED" } });
     if (upd.count !== 1) return fail("This request can no longer be cancelled", 409);
     await audit(r, user.id, "withdrawal.cancelled", "Withdrawal", params.id);
+    const w = await db.withdrawal.findUnique({ where: { id: params.id }, select: { amount: true } });
+    await notifyAdmins({ title: "Withdrawal cancelled", body: `${personName(user)} cancelled a request for ${naira(w?.amount.toString() ?? 0)}.`, href: "/admin/withdrawals" });
     return json({ ok: true });
   })(req);

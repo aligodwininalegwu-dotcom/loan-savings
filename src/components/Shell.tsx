@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutGroup, motion } from "motion/react";
 import { Logo } from "./Logo";
+import { NotificationBell } from "./NotificationBell";
 import { ActionButton } from "./ui";
 
 export function Shell({ name, links, children }: { name: string; links: { href: string; label: string }[]; children: React.ReactNode }) {
@@ -32,6 +33,7 @@ export function Shell({ name, links, children }: { name: string; links: { href: 
             </nav>
           </LayoutGroup>
           <div className="ml-auto flex items-center gap-3 text-sm text-slate-500">
+            <NotificationBell />
             <span className="hidden sm:inline">{name}</span>
             <ActionButton url="/api/auth/logout" className="btn-ghost">Sign out</ActionButton>
           </div>
