@@ -86,7 +86,7 @@ export default async function Admin() {
                   )}
                 </div>
                 <div className="mt-3">
-                  <p className="font-medium">Guarantors</p>
+                  <p className="font-medium">Sureties</p>
                   <ul className="list-disc pl-5">{l.guarantors.map((g) => <li key={g.id}>{g.fullName} ({g.relationship}) · {g.phone}{g.email ? ` · ${g.email}` : ""} · {g.address}</li>)}</ul>
                 </div>
                 <div className="mt-3 flex gap-2">

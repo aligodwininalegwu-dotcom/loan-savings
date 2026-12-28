@@ -35,7 +35,7 @@ export default function Privacy() {
             <li><b>Your account:</b> name, email address, phone number and password. We store your password only in scrambled (hashed) form.</li>
             <li><b>Savings:</b> amounts you deposit, the receipts you upload, and the bank details you give us when you ask to withdraw.</li>
             <li><b>Loan applications:</b> date of birth, home address, occupation, monthly income, purpose of the loan, your passport photograph, a live selfie and the result of comparing them.</li>
-            <li><b>Guarantors:</b> each guarantor&apos;s name, phone number, address, relationship to you and, if you give it, email address.</li>
+            <li><b>Sureties:</b> each surety&apos;s name, phone number, address, relationship to you and, if you give it, email address.</li>
             <li><b>Repayments:</b> amounts, dates, receipts and references.</li>
             <li><b>Security records:</b> sign-ins and important actions, with the time, IP address and browser used.</li>
           </ul>

@@ -14,7 +14,7 @@ const phone = z.string().trim().regex(/^(\+234|0)[789][01]\d{8}$/, "Enter a vali
 
 const schema = z.object({
   consentFace: z.literal(true, { message: "Please agree to the face check" }),
-  consentGuarantors: z.literal(true, { message: "Please confirm your guarantors agreed" }),
+  consentGuarantors: z.literal(true, { message: "Please confirm your sureties agreed" }),
   amountRequested: z.coerce.number().min(10_000).max(50_000_000),
   purpose: z.string().trim().min(5).max(500),
   address: z.string().trim().min(5).max(300),
@@ -31,7 +31,7 @@ const schema = z.object({
         address: z.string().trim().min(5).max(300),
       }),
     )
-    .min(1, "At least one guarantor is required")
+    .min(1, "At least one surety is required")
     .max(3),
 });
 

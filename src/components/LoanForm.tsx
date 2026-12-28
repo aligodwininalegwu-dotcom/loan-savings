@@ -75,7 +75,7 @@ export function LoanForm() {
 
       <section className="card space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-bold">Guarantors</h2>
+          <h2 className="font-bold">Sureties</h2>
           {guarantors.length < 3 && <button type="button" className="btn-ghost" onClick={() => setGuarantors([...guarantors, { ...blank }])}>+ Add another</button>}
         </div>
         {guarantors.map((g, i) => (
@@ -85,7 +85,7 @@ export function LoanForm() {
             <Field label="Email (optional)"><input type="email" value={g.email} onChange={(e) => setG(i, "email", e.target.value)} className="input" /></Field>
             <Field label="Relationship"><input value={g.relationship} onChange={(e) => setG(i, "relationship", e.target.value)} required className="input" /></Field>
             <div className="sm:col-span-2"><Field label="Address"><input value={g.address} onChange={(e) => setG(i, "address", e.target.value)} required className="input" /></Field></div>
-            {i > 0 && <button type="button" className="btn-ghost sm:col-span-2" onClick={() => setGuarantors(guarantors.filter((_, j) => j !== i))}>Remove guarantor</button>}
+            {i > 0 && <button type="button" className="btn-ghost sm:col-span-2" onClick={() => setGuarantors(guarantors.filter((_, j) => j !== i))}>Remove surety</button>}
           </div>
         ))}
       </section>
@@ -116,7 +116,7 @@ export function LoanForm() {
       <section className="card space-y-3">
         <h2 className="font-bold">Your agreement</h2>
         <ConsentBox name="consentFace">I agree to my passport photograph and selfie being compared automatically to check my identity, and kept with my application, as the <PrivacyLink /> describes.</ConsentBox>
-        <ConsentBox name="consentGuarantors">My guarantors have agreed to be named, and to my giving Kratoss Vault their details.</ConsentBox>
+        <ConsentBox name="consentGuarantors">My sureties have agreed to be named, and to my giving Kratoss Vault their details.</ConsentBox>
       </section>
 
       <Msg error={error} />

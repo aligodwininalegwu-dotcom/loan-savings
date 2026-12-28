@@ -10,7 +10,7 @@ const steps = [
   { t: "Open an account", d: "Sign up with your email and phone. It takes a minute." },
   { t: "Transfer and upload your receipt", d: "Send money to our account, then upload the receipt and press “I have transferred”." },
   { t: "We verify your deposit", d: "A person checks every receipt before your balance changes." },
-  { t: "Apply for your loan", d: `Once you have ${"₦" + goal.toLocaleString()} verified, add a guarantor, a passport photo and a quick selfie.` },
+  { t: "Apply for your loan", d: `Once you have ${"₦" + goal.toLocaleString()} verified, add a surety, a passport photo and a quick selfie.` },
 ];
 
 export default function Home() {
@@ -36,7 +36,7 @@ export default function Home() {
             Unlock your loan.
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
-            Transfer to our account, upload your receipt, and watch your balance grow once it&apos;s verified. Reach the goal and you can apply for a loan with a guarantor.
+            Transfer to our account, upload your receipt, and watch your balance grow once it&apos;s verified. Reach the goal and you can apply for a loan with a surety.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href="/register" className="btn !px-7 !py-3.5 text-base">Open an account</Link>
