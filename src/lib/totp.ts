@@ -3,7 +3,7 @@ import QRCode from "qrcode";
 import { randomBytes } from "crypto";
 import { sha256 } from "./crypto";
 
-const ISSUER = "Kratos Vault";
+const ISSUER = "Kratoss Vault";
 
 export const newTotpSecret = () => generateSecret();
 

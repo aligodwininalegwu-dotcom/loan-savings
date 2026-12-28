@@ -31,7 +31,7 @@ export function WithdrawForm({ available }: { available: number }) {
       <Field label="Your bank"><input name="bankName" required maxLength={80} className="input" /></Field>
       <Field label="Account number"><input name="accountNumber" inputMode="numeric" pattern="\d{10}" title="10 digits" maxLength={10} required className="input" /></Field>
       <Field label="Account name"><input name="accountName" required maxLength={120} className="input" /></Field>
-      <Field label="Your Kratos Vault password" hint="Needed to protect your money"><PasswordInput autoComplete="current-password" /></Field>
+      <Field label="Your Kratoss Vault password" hint="Needed to protect your money"><PasswordInput autoComplete="current-password" /></Field>
       <Msg error={error} ok={ok} />
       <button className="btn w-full" disabled={busy}>{busy ? "Sending…" : "Request withdrawal"}</button>
     </form>

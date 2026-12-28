@@ -19,7 +19,7 @@ export function Logo({ href = "/" }: { href?: string }) {
   return (
     <Link href={href} className="inline-flex items-center gap-2.5 font-display text-xl font-bold text-slate-900">
       <LogoMark />
-      Kratos Vault
+      Kratoss Vault
     </Link>
   );
 }

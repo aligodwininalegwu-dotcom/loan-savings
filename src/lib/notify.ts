@@ -14,11 +14,11 @@ export type Notice = {
   email?: { subject: string; text: string };
 };
 
-const wrap = (name: string, text: string) => `<p>Hello ${esc(name)},</p><p>${text}</p><p>Kratos Vault</p>`;
+const wrap = (name: string, text: string) => `<p>Hello ${esc(name)},</p><p>${text}</p><p>Kratoss Vault</p>`;
 
 async function deliver(user: { id: string; email: string; firstName: string }, n: Notice) {
   await db.notification.create({ data: { userId: user.id, title: n.title, body: n.body, href: n.href ?? null } });
-  if (n.email) await sendMail(user.email, `Kratos Vault: ${n.email.subject}`, wrap(user.firstName, n.email.text));
+  if (n.email) await sendMail(user.email, `Kratoss Vault: ${n.email.subject}`, wrap(user.firstName, n.email.text));
 }
 
 export async function notifyUser(userId: string, n: Notice) {

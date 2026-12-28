@@ -4,7 +4,7 @@ import { Logo } from "@/components/Logo";
 import { config } from "@/lib/config";
 import { PRIVACY_DATE } from "@/lib/privacy";
 
-export const metadata: Metadata = { title: "Privacy notice: Kratos Vault" };
+export const metadata: Metadata = { title: "Privacy notice: Kratoss Vault" };
 export const dynamic = "force-dynamic"; // the contact address comes from the environment
 
 // Everything stated here must stay true of the code. Update it (and PRIVACY_VERSION) when data handling changes.
@@ -27,7 +27,7 @@ export default function Privacy() {
         <div>
           <h1 className="text-3xl font-bold">Privacy notice</h1>
           <p className="mt-1 text-sm text-slate-500">Last updated {PRIVACY_DATE}</p>
-          <p className="mt-3 text-sm text-slate-700">This explains what Kratos Vault collects about you, why, and what you can do about it.</p>
+          <p className="mt-3 text-sm text-slate-700">This explains what Kratoss Vault collects about you, why, and what you can do about it.</p>
         </div>
 
         <Section title="What we collect">
@@ -82,7 +82,7 @@ export default function Privacy() {
           {config.contactEmail ? (
             <p>Write to <a className="text-brand-500 underline" href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>.</p>
           ) : (
-            <p>Contact the Kratos Vault team directly with any question or request about your information.</p>
+            <p>Contact the Kratoss Vault team directly with any question or request about your information.</p>
           )}
         </Section>
 

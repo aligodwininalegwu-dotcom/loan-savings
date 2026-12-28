@@ -24,7 +24,7 @@ export async function sendMail(to: string, subject: string, html: string) {
         greetingTimeout: 10_000,
         socketTimeout: 15_000,
       });
-      await transport.sendMail({ from: process.env.EMAIL_FROM?.trim() || `Kratos Vault <${user}>`, to, subject, html });
+      await transport.sendMail({ from: process.env.EMAIL_FROM?.trim() || `Kratoss Vault <${user}>`, to, subject, html });
       return;
     }
 

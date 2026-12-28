@@ -26,6 +26,6 @@ export const POST = handler(async (req) => {
   await revokeAllSessions(user.id, session.tokenHash); // signs out every other device, keeps this one
   await db.passwordResetToken.updateMany({ where: { userId: user.id, usedAt: null }, data: { usedAt: new Date() } });
   await audit(req, user.id, "auth.password_changed", "User", user.id);
-  await sendMail(user.email, "Kratos Vault: your password was changed", `<p>Hello ${esc(user.firstName)},</p><p>The password on your account was just changed. If this wasn't you, use “Forgot password” on the sign-in page at once and contact us.</p>`);
+  await sendMail(user.email, "Kratoss Vault: your password was changed", `<p>Hello ${esc(user.firstName)},</p><p>The password on your account was just changed. If this wasn't you, use “Forgot password” on the sign-in page at once and contact us.</p>`);
   return json({ ok: true });
 });

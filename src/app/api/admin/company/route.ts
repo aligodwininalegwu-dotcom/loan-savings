@@ -44,7 +44,7 @@ export const POST = handler(async (req) => {
   for (const a of admins) {
     await sendMail(
       a.email,
-      "Kratos Vault: the company bank account was changed",
+      "Kratoss Vault: the company bank account was changed",
       `<p>Customers are now told to pay into ${esc(next.bankName)}, ${esc(next.accountName)}, account ending ${next.accountNumber.slice(-4)}.</p><p>If you did not make this change, change your password at once and contact your developer.</p>`,
     );
   }

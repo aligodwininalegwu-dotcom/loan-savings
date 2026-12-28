@@ -116,7 +116,7 @@ export function LoanForm() {
       <section className="card space-y-3">
         <h2 className="font-bold">Your agreement</h2>
         <ConsentBox name="consentFace">I agree to my passport photograph and selfie being compared automatically to check my identity, and kept with my application, as the <PrivacyLink /> describes.</ConsentBox>
-        <ConsentBox name="consentGuarantors">My guarantors have agreed to be named, and to my giving Kratos Vault their details.</ConsentBox>
+        <ConsentBox name="consentGuarantors">My guarantors have agreed to be named, and to my giving Kratoss Vault their details.</ConsentBox>
       </section>
 
       <Msg error={error} />
