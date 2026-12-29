@@ -9,7 +9,7 @@ const words: Record<string, string> = { PAID: "Paid", OVERDUE: "Overdue", "PART 
 export function ProgressBar({ paid, total }: { paid: number; total: number }) {
   const pct = total ? Math.min(100, (paid / total) * 100) : 0;
   return (
-    <div className="h-2.5 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Repaid">
+    <div className="h-2.5 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Repaid">
       <div className="h-full rounded-full bg-brand-500 transition-all duration-700" style={{ width: `${pct}%` }} />
     </div>
   );

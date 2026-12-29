@@ -15,7 +15,7 @@ export function TwoFactorSetup({ role }: { role: "USER" | "ADMIN" }) {
     return (
       <div className="space-y-3">
         <Msg ok="2FA is now on. Save these backup codes somewhere safe. They are shown only once and each works one time." />
-        <pre className="rounded-xl bg-white/10 p-4 font-mono text-sm text-slate-900">{codes.join("\n")}</pre>
+        <pre className="rounded-xl bg-slate-100 p-4 font-mono text-sm text-slate-900">{codes.join("\n")}</pre>
         <button className="btn" onClick={() => router.push(role === "ADMIN" ? "/admin" : "/dashboard")}>I saved them, continue</button>
       </div>
     );

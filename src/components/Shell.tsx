@@ -13,29 +13,29 @@ export function Shell({ name, links, children }: { name: string; links: { href: 
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 px-3 pt-3">
-        <div className="glass mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 !rounded-2xl px-4 py-2.5">
-          <Logo href="/dashboard" />
+      <header className="navy-surface sticky top-0 z-30 border-b-2 border-brass-500">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+          <Logo href="/dashboard" light />
           <LayoutGroup>
             <nav className="order-3 flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
               {links.map((l) => (
                 <Link
                   key={l.href}
                   href={l.href}
-                  className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${active === l.href ? "text-slate-900" : "text-slate-500 hover:text-slate-900"}`}
+                  className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${active === l.href ? "text-white" : "text-slate-300 hover:text-white"}`}
                 >
                   {active === l.href && (
-                    <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-lg bg-white/10 ring-1 ring-inset ring-white/15" transition={{ type: "spring", stiffness: 380, damping: 32 }} />
+                    <motion.span layoutId="nav-pill" className="absolute inset-x-3 bottom-0 h-0.5 bg-brass-300" transition={{ type: "spring", stiffness: 380, damping: 32 }} />
                   )}
                   <span className="relative">{l.label}</span>
                 </Link>
               ))}
             </nav>
           </LayoutGroup>
-          <div className="ml-auto flex items-center gap-3 text-sm text-slate-500">
+          <div className="ml-auto flex items-center gap-3 text-sm text-slate-300">
             <NotificationBell />
             <span className="hidden sm:inline">{name}</span>
-            <ActionButton url="/api/auth/logout" className="btn-ghost">Sign out</ActionButton>
+            <ActionButton url="/api/auth/logout" className="btn-onnavy">Sign out</ActionButton>
           </div>
         </div>
       </header>

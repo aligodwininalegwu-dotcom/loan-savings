@@ -28,18 +28,19 @@ export function GoalRing({ value, goal, size = 200, label, sub }: { value: numbe
       <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
         <defs>
           <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#2df2b1" />
+            <stop offset="0" stopColor="#a67c2e" />
             
-            <stop offset="1" stopColor="#7ff5d0" />
+            <stop offset="1" stopColor="#d9b86a" />
           </linearGradient>
         </defs>
-        <circle cx="60" cy="60" r={r} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="10" />
+        <circle cx="60" cy="60" r={r} fill="none" stroke="#e2e7ef" strokeWidth="10" />
+        <circle cx="60" cy="60" r={44} fill="none" stroke="#a67c2e" strokeOpacity="0.45" strokeWidth="3" strokeDasharray="0.8 3.8" />
         <motion.circle
           cx="60" cy="60" r={r} fill="none" stroke="url(#ring)" strokeWidth="10" strokeLinecap="round"
           initial={{ pathLength: reduce ? pct : 0 }}
           animate={{ pathLength: pct }}
           transition={{ duration: 1.8, ease: [0.22, 1, 0.36, 1], delay: 0.3 }}
-          style={{ filter: "drop-shadow(0 0 6px rgba(45,242,177,0.55))" }}
+          style={{ filter: "drop-shadow(0 0 6px rgba(166,124,46,0.25))" }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">

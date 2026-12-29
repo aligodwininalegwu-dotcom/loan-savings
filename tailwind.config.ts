@@ -1,36 +1,24 @@
 import type { Config } from "tailwindcss";
 
-// The "slate" scale is deliberately INVERTED so every existing text-slate-* / bg-slate-* / border-slate-*
-// in the app reads correctly on the dark glass theme (900 = near white text, 50 = deepest background).
+// "Vault" bank theme: deep navy, white paper, brass hardware, and green only for money.
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
         slate: {
-          50: "#0a0f18", 100: "#111826", 200: "#1b2433", 300: "#2c3748", 400: "#76839a",
-          500: "#97a3b8", 600: "#b3bdcd", 700: "#cdd5e1", 800: "#e4e9f0", 900: "#f4f7fa",
+          50: "#f5f7fa", 100: "#eef1f6", 200: "#e2e7ef", 300: "#cbd3df", 400: "#8792a5",
+          500: "#5f6b80", 600: "#475267", 700: "#333d52", 800: "#1f2940", 900: "#101a30",
         },
-        brand: { 50: "#0d3b33", 100: "#14574a", 500: "#2df2b1", 600: "#19d99a", 700: "#2df2b1", 900: "#04201a" },
-        gold: { 400: "#ffc857", 500: "#ffb627" },
-        coral: { 400: "#ff6b8b", 500: "#ff4d73" },
-        violet: { 400: "#7c6cff", 500: "#6455f0" },
+        navy: { 700: "#17325c", 800: "#0f2340", 900: "#0a1930" },
+        brass: { 200: "#ead9ac", 300: "#d9b86a", 500: "#a67c2e", 700: "#7a5a1c" },
+        brand: { 50: "#e9f4ee", 100: "#cfe8da", 500: "#12704a", 600: "#0e5c3c", 700: "#17325c", 900: "#ffffff" },
+        gold: { 400: "#8a6410", 500: "#a67c2e" },
+        coral: { 400: "#b3261e", 500: "#a02019" },
       },
       fontFamily: {
-        display: ["var(--font-display)", "ui-sans-serif", "system-ui"],
+        display: ["var(--font-display)", "ui-serif", "Georgia", "serif"],
         sans: ["var(--font-body)", "ui-sans-serif", "system-ui"],
-      },
-      keyframes: {
-        drift1: { "0%,100%": { transform: "translate3d(0,0,0) scale(1)" }, "50%": { transform: "translate3d(8vw,6vh,0) scale(1.15)" } },
-        drift2: { "0%,100%": { transform: "translate3d(0,0,0) scale(1.1)" }, "50%": { transform: "translate3d(-10vw,-5vh,0) scale(0.95)" } },
-        drift3: { "0%,100%": { transform: "translate3d(0,0,0) scale(1)" }, "50%": { transform: "translate3d(-6vw,8vh,0) scale(1.2)" } },
-        sheen: { "0%": { transform: "translateX(-120%)" }, "100%": { transform: "translateX(220%)" } },
-      },
-      animation: {
-        drift1: "drift1 26s ease-in-out infinite",
-        drift2: "drift2 32s ease-in-out infinite",
-        drift3: "drift3 38s ease-in-out infinite",
-        sheen: "sheen 1.1s ease-in-out",
       },
     },
   },

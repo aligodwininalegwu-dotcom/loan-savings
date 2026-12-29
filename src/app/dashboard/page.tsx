@@ -93,7 +93,7 @@ export default async function Dashboard() {
 
       {due?.next && (
         <Reveal delay={0.08}>
-          <Link href="/dashboard/loans" className="glass flex flex-wrap items-center justify-between gap-3 p-5 transition duration-300 hover:-translate-y-0.5 hover:bg-white/10">
+          <Link href="/dashboard/loans" className="glass flex flex-wrap items-center justify-between gap-3 p-5 transition duration-300 hover:-translate-y-0.5 hover:bg-slate-50">
             <span className="text-slate-900">
               {due.overdue ? (
                 <><b className="text-coral-400">{naira(fromKobo(due.overdue))} overdue</b> on your loan</>
@@ -108,7 +108,7 @@ export default async function Dashboard() {
       )}
 
       <Reveal delay={0.1}>
-        <Link href="/dashboard/savings" className="glass flex items-center justify-between gap-4 p-5 transition duration-300 hover:-translate-y-0.5 hover:bg-white/10">
+        <Link href="/dashboard/savings" className="glass flex items-center justify-between gap-4 p-5 transition duration-300 hover:-translate-y-0.5 hover:bg-slate-50">
           <span className="flex items-center gap-3 font-semibold text-slate-900"><Wallet className="text-brand-500" size={20} /> Make a deposit or see your history</span>
           <ArrowUpRight className="text-slate-500" size={18} />
         </Link>

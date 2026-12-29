@@ -8,7 +8,7 @@ import { api, Msg } from "./ui";
 export function ConsentBox({ name, children }: { name: string; children: React.ReactNode }) {
   return (
     <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-slate-700">
-      <input type="checkbox" name={name} required className="mt-1 h-4 w-4 shrink-0 accent-[#2df2b1]" />
+      <input type="checkbox" name={name} required className="mt-1 h-4 w-4 shrink-0 accent-[#0f2340]" />
       <span>{children}</span>
     </label>
   );
