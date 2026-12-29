@@ -45,9 +45,16 @@
   }
 }
 
+/* Turning safe dial on the sign-in pages */
+.dial-turn, .dial-turn-back { transform-origin: 100px 100px; }
+.dial-turn { animation: dial 40s linear infinite; }
+.dial-turn-back { animation: dial 24s linear infinite reverse; }
+@keyframes dial { to { transform: rotate(360deg); } }
+
 .font-display, td, .tabular { font-variant-numeric: tabular-nums lining-nums; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .dial-turn, .dial-turn-back { animation: none; }
   * { transition-duration: 0.01ms !important; }
 }
