@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CheckCircle2, Fingerprint, LockKeyhole, ScanFace, ShieldCheck } from "lucide-react";
+import { InstallApp } from "@/components/InstallApp";
 import { Logo } from "@/components/Logo";
 import { CountUp, Reveal } from "@/components/motion";
 import { Passbook } from "@/components/Passbook";
@@ -40,6 +41,7 @@ export default function Home() {
               <Link href="/register" className="btn-brass !px-7 !py-3.5 text-base">Open an account</Link>
               <Link href="/login" className="btn-onnavy !px-6 !py-3.5 text-base">Sign in</Link>
             </div>
+            <InstallApp className="mt-4 text-slate-300" buttonClass="btn-onnavy" />
             <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300">
               {["Every deposit checked by a person", "Two-step login available", "Your documents stay private"].map((t) => (
                 <li key={t} className="flex items-center gap-2"><CheckCircle2 size={16} className="text-brass-300" />{t}</li>

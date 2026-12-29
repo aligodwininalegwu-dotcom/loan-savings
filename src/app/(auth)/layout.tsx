@@ -1,4 +1,5 @@
 import { CheckCircle2, ShieldCheck } from "lucide-react";
+import { InstallApp } from "@/components/InstallApp";
 import { Logo } from "@/components/Logo";
 import { Float } from "@/components/motion";
 import { VaultDial } from "@/components/VaultDial";
@@ -45,6 +46,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <div className="navy-surface rounded-full p-1.5"><VaultDial className="h-24 w-24" /></div>
           </div>
           <div className="glass p-7 sm:p-8">{children}</div>
+          <InstallApp className="mt-4 text-center text-slate-600" />
           <p className="mt-4 text-center text-xs text-slate-500"><a href="/privacy" className="underline hover:text-slate-900">Privacy notice</a></p>
         </div>
       </div>
