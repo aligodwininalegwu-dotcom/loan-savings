@@ -18,16 +18,17 @@ const schema = z.discriminatedUnion("action", [
 ]);
 
 // Records that the admin has ALREADY sent the money (the app itself moves no money), or cancels an unpaid approval.
-export const POST = (req: Request, { params }: { params: { id: string } }) =>
+export const POST = (req: Request, { params }: { params: Promise<{ id: string }> }) =>
   handler(async (r) => {
+    const route = await params;
     const admin = await requireApiUser({ admin: true });
     const body = schema.parse(await r.json());
-    const waiting = { id: params.id, status: "APPROVED" as const, disbursedAt: null };
+    const waiting = { id: route.id, status: "APPROVED" as const, disbursedAt: null };
 
     if (body.action === "cancel") {
       const upd = await db.loanApplication.updateMany({ where: waiting, data: { status: "REJECTED", adminNote: body.note, reviewedBy: admin.id, reviewedAt: new Date() } });
       if (upd.count !== 1) return fail("This loan can no longer be cancelled", 409);
-      await audit(r, admin.id, "loan.approval_cancelled", "LoanApplication", params.id);
+      await audit(r, admin.id, "loan.approval_cancelled", "LoanApplication", route.id);
       return json({ ok: true });
     }
 
@@ -65,6 +66,6 @@ export const POST = (req: Request, { params }: { params: { id: string } }) =>
       { timeout: 20_000 },
     );
     if (done === null) return fail("Already paid out or not found", 409);
-    await audit(r, admin.id, "loan.paid_out", "LoanApplication", params.id, { totalRepayable: done, interestPercent: body.interestPercent, installments: body.installments, frequency: body.frequency });
+    await audit(r, admin.id, "loan.paid_out", "LoanApplication", route.id, { totalRepayable: done, interestPercent: body.interestPercent, installments: body.installments, frequency: body.frequency });
     return json({ ok: true });
   })(req);

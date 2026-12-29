@@ -7,15 +7,16 @@ import { requireApiUser } from "@/lib/session";
 
 const schema = z.object({ decision: z.enum(["VERIFIED", "REJECTED"]), note: z.string().trim().max(500).optional() });
 
-export const POST = (req: Request, { params }: { params: { id: string } }) =>
+export const POST = (req: Request, { params }: { params: Promise<{ id: string }> }) =>
   handler(async (r) => {
+    const route = await params;
     const admin = await requireApiUser({ admin: true });
     const { decision, note } = schema.parse(await r.json());
     if (decision === "REJECTED" && !note) return fail("Give a reason for rejecting", 422);
 
     const result = await db.$transaction(
       async (tx) => {
-        const rep = await tx.repayment.findUnique({ where: { id: params.id } });
+        const rep = await tx.repayment.findUnique({ where: { id: route.id } });
         if (!rep) return "gone" as const;
         // Writing to the loan row first locks it, so two payments on one loan are checked one after the other.
         await tx.loanApplication.update({ where: { id: rep.loanApplicationId }, data: { version: { increment: 1 } } });
@@ -34,6 +35,6 @@ export const POST = (req: Request, { params }: { params: { id: string } }) =>
 
     if (result === "gone") return fail("Already reviewed or not found", 409);
     if (result === "over") return fail("This payment is more than the amount still owed. Reject it with a note instead.", 409);
-    await audit(r, admin.id, `repayment.${decision.toLowerCase()}`, "Repayment", params.id, { amount: result.amount, loanCleared: result.cleared });
+    await audit(r, admin.id, `repayment.${decision.toLowerCase()}`, "Repayment", route.id, { amount: result.amount, loanCleared: result.cleared });
     return json({ ok: true, cleared: result.cleared });
   })(req);

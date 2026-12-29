@@ -9,8 +9,9 @@ import { requireApiUser } from "@/lib/session";
 
 const schema = z.object({ decision: z.enum(["VERIFIED", "REJECTED"]), note: z.string().trim().max(500).optional() });
 
-export const POST = (req: Request, { params }: { params: { id: string } }) =>
+export const POST = (req: Request, { params }: { params: Promise<{ id: string }> }) =>
   handler(async (r) => {
+    const route = await params;
     const admin = await requireApiUser({ admin: true });
     const { decision, note } = schema.parse(await r.json());
     if (decision === "REJECTED" && !note) return fail("Give a reason for rejecting", 422);
@@ -18,11 +19,11 @@ export const POST = (req: Request, { params }: { params: { id: string } }) =>
     const out = await db.$transaction(async (tx) => {
       // updateMany with a PENDING guard: two admins clicking at once can't credit twice.
       const upd = await tx.savingsTransaction.updateMany({
-        where: { id: params.id, status: "PENDING" },
+        where: { id: route.id, status: "PENDING" },
         data: { status: decision, adminNote: note, verifiedBy: admin.id, verifiedAt: new Date() },
       });
       if (upd.count !== 1) return null;
-      const t = await tx.savingsTransaction.findUniqueOrThrow({ where: { id: params.id } });
+      const t = await tx.savingsTransaction.findUniqueOrThrow({ where: { id: route.id } });
       if (decision === "VERIFIED") {
         await tx.savingsAccount.upsert({
           where: { userId: t.userId },
@@ -33,7 +34,7 @@ export const POST = (req: Request, { params }: { params: { id: string } }) =>
       return t;
     });
     if (!out) return fail("Already reviewed or not found", 409);
-    await audit(r, admin.id, `savings.${decision.toLowerCase()}`, "SavingsTransaction", params.id, { amount: out.amount.toString() });
+    await audit(r, admin.id, `savings.${decision.toLowerCase()}`, "SavingsTransaction", route.id, { amount: out.amount.toString() });
     const who = await db.user.findUnique({ where: { id: out.userId }, select: { firstName: true, lastName: true } });
     const amount = naira(out.amount.toString());
     await notifyUser(out.userId, decision === "VERIFIED"

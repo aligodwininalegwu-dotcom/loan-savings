@@ -14,8 +14,9 @@ const schema = z.object({
 });
 
 // Admin records money already received (cash, or a transfer the customer never uploaded). Counts immediately.
-export const POST = (req: Request, { params }: { params: { id: string } }) =>
+export const POST = (req: Request, { params }: { params: Promise<{ id: string }> }) =>
   handler(async (r) => {
+    const route = await params;
     const admin = await requireApiUser({ admin: true });
     const b = schema.parse(await r.json());
     const paidOn = new Date(b.paidOn + "T12:00:00Z");
@@ -23,7 +24,7 @@ export const POST = (req: Request, { params }: { params: { id: string } }) =>
 
     const result = await db.$transaction(
       async (tx) => {
-        const found = await tx.loanApplication.findFirst({ where: { id: params.id, disbursedAt: { not: null } }, select: { id: true } });
+        const found = await tx.loanApplication.findFirst({ where: { id: route.id, disbursedAt: { not: null } }, select: { id: true } });
         if (!found) return { error: "Loan not found", status: 404 };
         // Writing to the loan row first locks it against other payments being counted at the same time.
         const loan = await tx.loanApplication.update({ where: { id: found.id }, data: { version: { increment: 1 } }, include: { installments: true, repayments: true } });

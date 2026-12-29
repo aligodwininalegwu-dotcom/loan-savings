@@ -1,8 +1,8 @@
 import { Logo } from "@/components/Logo";
 import { UnsubscribeButtons } from "@/components/UnsubscribeButtons";
 
-export default function Unsubscribe({ searchParams }: { searchParams: { u?: string; s?: string } }) {
-  const { u, s } = searchParams;
+export default async function Unsubscribe({ searchParams }: { searchParams: Promise<{ u?: string; s?: string }> }) {
+  const { u, s } = await searchParams;
   return (
     <main className="mx-auto max-w-md px-4 py-10">
       <div className="mb-6 text-center"><Logo /></div>

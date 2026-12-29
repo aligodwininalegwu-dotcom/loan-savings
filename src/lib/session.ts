@@ -10,7 +10,7 @@ export async function createSession(userId: string, twoFactorPassed: boolean, ip
   const token = randomToken(32);
   const expiresAt = new Date(Date.now() + config.sessionDays * 86400_000);
   await db.session.create({ data: { userId, tokenHash: sha256(token), twoFactorPassed, ipAddress: ip, userAgent, expiresAt } });
-  cookies().set(COOKIE, token, {
+  (await cookies()).set(COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -20,13 +20,14 @@ export async function createSession(userId: string, twoFactorPassed: boolean, ip
 }
 
 export async function destroySession() {
-  const token = cookies().get(COOKIE)?.value;
+  const jar = await cookies();
+  const token = jar.get(COOKIE)?.value;
   if (token) await db.session.deleteMany({ where: { tokenHash: sha256(token) } });
-  cookies().delete(COOKIE);
+  jar.delete(COOKIE);
 }
 
 export async function getSession() {
-  const token = cookies().get(COOKIE)?.value;
+  const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const s = await db.session.findUnique({ where: { tokenHash: sha256(token) }, include: { user: true } });
   if (!s || s.expiresAt < new Date() || !s.user.isActive || s.user.deletedAt) return null;

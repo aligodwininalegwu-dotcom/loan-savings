@@ -4,10 +4,11 @@ import { getSession } from "@/lib/session";
 import { readUpload } from "@/lib/storage";
 
 // Private files: only the owner or an admin (with 2FA done) can fetch.
-export async function GET(_: Request, { params }: { params: { key: string } }) {
+export async function GET(_: Request, { params }: { params: Promise<{ key: string }> }) {
+    const route = await params;
   const s = await getSession();
   if (!s || (s.user.twoFactorEnabled && !s.twoFactorPassed)) return new NextResponse("Unauthorized", { status: 401 });
-  const key = params.key;
+  const key = route.key;
 
   if (s.user.role !== "ADMIN") {
     const own =

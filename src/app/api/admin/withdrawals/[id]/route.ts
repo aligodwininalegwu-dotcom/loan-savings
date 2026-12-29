@@ -12,18 +12,19 @@ import { requireApiUser } from "@/lib/session";
 const schema = z.object({ decision: z.enum(["PAID", "REJECTED"]), note: z.string().trim().max(500).optional(), reference: z.string().trim().max(80).optional() });
 
 // PAID means the admin has ALREADY sent the money from the company bank. The app moves no money.
-export const POST = (req: Request, { params }: { params: { id: string } }) =>
+export const POST = (req: Request, { params }: { params: Promise<{ id: string }> }) =>
   handler(async (r) => {
+    const route = await params;
     const admin = await requireApiUser({ admin: true });
     const { decision, note, reference } = schema.parse(await r.json());
     if (decision === "REJECTED" && !note) return fail("Give a reason for rejecting", 422);
 
     const result = await db.$transaction(
       async (tx) => {
-        const found = await tx.withdrawal.findUnique({ where: { id: params.id } });
+        const found = await tx.withdrawal.findUnique({ where: { id: route.id } });
         if (!found) return "gone" as const;
         await lockSavings(tx, found.userId);
-        const w = await tx.withdrawal.findUniqueOrThrow({ where: { id: params.id }, include: { user: true } });
+        const w = await tx.withdrawal.findUniqueOrThrow({ where: { id: route.id }, include: { user: true } });
         if (w.status !== "PENDING") return "gone" as const;
         if (decision === "PAID") {
           const p = await savingsPosition(w.userId, tx);
@@ -43,7 +44,7 @@ export const POST = (req: Request, { params }: { params: { id: string } }) =>
     if (result === "gone") return fail("Already handled, cancelled or not found", 409);
     if (result === "short") return fail("The customer's savings no longer cover this. Reject it with a note.", 409);
 
-    await audit(r, admin.id, `withdrawal.${decision.toLowerCase()}`, "Withdrawal", params.id, { amount: result.amount.toString() });
+    await audit(r, admin.id, `withdrawal.${decision.toLowerCase()}`, "Withdrawal", route.id, { amount: result.amount.toString() });
     const amount = naira(result.amount.toString());
     const last4 = result.accountNumber.slice(-4);
     await notifyUser(result.userId, decision === "PAID"

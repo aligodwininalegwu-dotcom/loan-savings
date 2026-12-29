@@ -10,14 +10,15 @@ import { saveUpload, UploadError } from "@/lib/storage";
 const amount = z.coerce.number().min(100, "Minimum payment is ₦100").max(100_000_000).multipleOf(0.01);
 
 // Customer: "I have paid". Nothing changes on the loan until an admin verifies the receipt.
-export const POST = (req: Request, { params }: { params: { id: string } }) =>
+export const POST = (req: Request, { params }: { params: Promise<{ id: string }> }) =>
   handler(async (r) => {
+    const route = await params;
     const user = await requireApiUser();
     const rl = limited(r, "repay", 10, 60 * 60_000, user.id);
     if (rl) return rl;
 
     const loan = await db.loanApplication.findFirst({
-      where: { id: params.id, userId: user.id, disbursedAt: { not: null } },
+      where: { id: route.id, userId: user.id, disbursedAt: { not: null } },
       include: { installments: true, repayments: true },
     });
     if (!loan) return fail("Loan not found", 404);
