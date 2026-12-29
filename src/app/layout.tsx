@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Kratoss Vault" },
   description: "Save with us. Once you hit ₦50,000 in verified savings, you can apply for a loan.",
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0f2340" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0f2340", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

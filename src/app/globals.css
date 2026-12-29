@@ -61,6 +61,11 @@
 .lights i:nth-child(3) { width: 20rem; height: 20rem; left: 15%; bottom: -8rem; background: rgba(166, 124, 46, 0.3); animation-duration: 27s; animation-delay: -13s; }
 @keyframes drift { to { transform: translate3d(7rem, 4rem, 0) scale(1.2); } }
 
+/* When opened as an installed app: no rubber-band page pull */
+@media (display-mode: standalone) {
+  html, body { overscroll-behavior-y: none; }
+}
+
 .font-display, td, .tabular { font-variant-numeric: tabular-nums lining-nums; }
 
 @media (prefers-reduced-motion: reduce) {

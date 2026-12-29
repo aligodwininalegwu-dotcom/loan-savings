@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Kratoss Vault: Savings & Loans",
     short_name: "Kratoss Vault",
     description: "Save with us, then apply for a loan.",
-    start_url: "/login",
+    start_url: "/dashboard", // straight into the account; signed-out people are sent to sign in
     scope: "/",
     display: "standalone",
     background_color: "#0f2340",

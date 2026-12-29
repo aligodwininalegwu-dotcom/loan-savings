@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutGroup, motion } from "motion/react";
+import { BottomBar } from "./BottomBar";
 import { Logo } from "./Logo";
 import { NotificationBell } from "./NotificationBell";
 import { ActionButton } from "./ui";
@@ -17,7 +18,7 @@ export function Shell({ name, links, children }: { name: string; links: { href: 
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
           <Logo href="/dashboard" light />
           <LayoutGroup>
-            <nav className="order-3 flex w-full gap-1 overflow-x-auto sm:order-none sm:w-auto">
+            <nav className="hidden gap-1 overflow-x-auto md:flex">
               {links.map((l) => (
                 <Link
                   key={l.href}
@@ -34,12 +35,15 @@ export function Shell({ name, links, children }: { name: string; links: { href: 
           </LayoutGroup>
           <div className="ml-auto flex items-center gap-3 text-sm text-slate-300">
             <NotificationBell />
-            <span className="hidden sm:inline">{name}</span>
-            <ActionButton url="/api/auth/logout" className="btn-onnavy">Sign out</ActionButton>
+            <span className="hidden md:inline">{name}</span>
+            <span className="hidden md:inline">
+              <ActionButton url="/api/auth/logout" className="btn-onnavy">Sign out</ActionButton>
+            </span>
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 md:py-8">{children}</main>
+      <BottomBar name={name} links={links} active={active} />
     </div>
   );
 }
