@@ -48,6 +48,7 @@ export default function Privacy() {
             <li>To check that the person applying for a loan is the person in the passport photograph.</li>
             <li>To protect accounts against fraud, and to meet legal obligations.</li>
             <li>To send you messages about your account, such as password resets and withdrawal updates.</li>
+            <li>If you haven&apos;t started saving, to send you a reminder about once a week. Every reminder has a link to stop them.</li>
           </ul>
         </Section>
 

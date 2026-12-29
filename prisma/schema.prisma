@@ -61,6 +61,8 @@ model User {
   isEmailVerified     Boolean   @default(false)
   privacyAcceptedAt   DateTime?
   privacyVersion      String?
+  remindersOptOut     Boolean   @default(false) // stopped the weekly "start saving" email
+  lastSavingsReminderAt DateTime?
   failedLoginAttempts Int       @default(0)
   lockoutUntil        DateTime?
   // 2FA (TOTP). Secret is stored AES-256-GCM encrypted (see lib/crypto.ts).
