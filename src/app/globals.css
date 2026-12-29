@@ -38,6 +38,8 @@
   .label { @apply mb-1.5 block text-sm font-semibold text-slate-700; }
   .gradient-text { color: #d9b86a; }
 
+  .float-card { @apply flex w-max items-center gap-2.5 rounded-xl border-l-4 border-brass-500 bg-white px-4 py-3 text-sm font-semibold text-slate-900 shadow-xl shadow-black/30; }
+
   /* Navy surfaces: the header bar, the home hero and the sign-in panel */
   .navy-surface {
     background-color: #0f2340;
@@ -51,10 +53,18 @@
 .dial-turn-back { animation: dial 24s linear infinite reverse; }
 @keyframes dial { to { transform: rotate(360deg); } }
 
+/* Soft brass and blue lights drifting behind the sign-in panel */
+.lights { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.lights i { position: absolute; border-radius: 9999px; filter: blur(70px); will-change: transform; animation: drift 18s ease-in-out infinite alternate; }
+.lights i:nth-child(1) { width: 24rem; height: 24rem; left: -6rem; top: -5rem; background: rgba(217, 184, 106, 0.28); }
+.lights i:nth-child(2) { width: 26rem; height: 26rem; right: -8rem; top: 30%; background: rgba(62, 112, 190, 0.38); animation-duration: 23s; animation-delay: -7s; }
+.lights i:nth-child(3) { width: 20rem; height: 20rem; left: 15%; bottom: -8rem; background: rgba(166, 124, 46, 0.3); animation-duration: 27s; animation-delay: -13s; }
+@keyframes drift { to { transform: translate3d(7rem, 4rem, 0) scale(1.2); } }
+
 .font-display, td, .tabular { font-variant-numeric: tabular-nums lining-nums; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .dial-turn, .dial-turn-back { animation: none; }
+  .dial-turn, .dial-turn-back, .lights i { animation: none; }
   * { transition-duration: 0.01ms !important; }
 }
