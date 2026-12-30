@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "ng.kratossvault.app",
+      "sha256_cert_fingerprints": [
+        "72:06:C0:8C:CC:2F:08:32:84:AF:93:DA:D6:00:7B:77:CC:F8:1E:31:81:16:B2:A8:0A:50:D1:45:4E:19:FC:AF"
+      ]
+    }
+  }
+]
