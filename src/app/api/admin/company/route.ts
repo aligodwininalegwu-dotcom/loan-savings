@@ -24,7 +24,7 @@ const schema = z
 // Changes where every customer is told to send money, so it needs an admin session AND password AND a fresh 2FA code.
 export const POST = handler(async (req) => {
   const admin = await requireApiUser({ admin: true });
-  const rl = limited(req, "company-account", 5, 15 * 60_000, admin.id);
+  const rl = await limited(req, "company-account", 5, 15 * 60_000, admin.id);
   if (rl) return rl;
   const d = schema.parse(await req.json());
 

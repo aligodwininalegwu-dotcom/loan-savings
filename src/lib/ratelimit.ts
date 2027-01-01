@@ -1,17 +1,18 @@
-// In-memory sliding-window limiter. Fine for one server/dev.
-// PRODUCTION: on serverless (Vercel) memory is per-instance, so swap the store for Redis/Upstash
-// (rate-limiter-flexible or @upstash/ratelimit) keeping this same function signature.
-const hits = new Map<string, number[]>();
+import { db } from "./db";
+import { sha256 } from "./crypto";
 
-export function rateLimit(key: string, limit: number, windowMs: number): { ok: boolean; retryAfter: number } {
-  const now = Date.now();
-  const arr = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
-  if (arr.length >= limit) {
-    hits.set(key, arr);
-    return { ok: false, retryAfter: Math.ceil((windowMs - (now - arr[0])) / 1000) };
-  }
-  arr.push(now);
-  hits.set(key, arr);
-  if (hits.size > 10000) for (const [k, v] of hits) if (!v.length || now - v[v.length - 1] > windowMs) hits.delete(k);
-  return { ok: true, retryAfter: 0 };
+// Fixed-window attempt counter kept in the database, so every server instance sees the same numbers.
+export async function rateLimit(name: string, limit: number, windowMs: number): Promise<{ ok: boolean; retryAfter: number }> {
+  const key = sha256(name);
+  const now = new Date();
+  await db.rateLimit.deleteMany({ where: { key, resetAt: { lte: now } } }); // window over: start again
+  const row = await db.rateLimit.upsert({
+    where: { key },
+    create: { key, count: 1, resetAt: new Date(now.getTime() + windowMs) },
+    update: { count: { increment: 1 } },
+  });
+  return row.count <= limit ? { ok: true, retryAfter: 0 } : { ok: false, retryAfter: Math.max(1, Math.ceil((row.resetAt.getTime() - now.getTime()) / 1000)) };
 }
+
+/** Housekeeping, run by the daily job. */
+export const clearExpiredLimits = () => db.rateLimit.deleteMany({ where: { resetAt: { lte: new Date() } } });

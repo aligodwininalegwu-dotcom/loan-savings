@@ -8,7 +8,7 @@ import { hashPassword, passwordSchema } from "@/lib/password";
 const schema = z.object({ token: z.string().min(20).max(200), password: passwordSchema });
 
 export const POST = handler(async (req) => {
-  const rl = limited(req, "reset", 10, 60 * 60_000);
+  const rl = await limited(req, "reset", 10, 60 * 60_000);
   if (rl) return rl;
   const { token, password } = schema.parse(await req.json());
   const tokenHash = sha256(token);
@@ -22,7 +22,7 @@ export const POST = handler(async (req) => {
     });
     if (consumed.count !== 1) return null;
     const t = await tx.passwordResetToken.findUniqueOrThrow({ where: { tokenHash } });
-    await tx.user.update({ where: { id: t.userId }, data: { passwordHash, failedLoginAttempts: 0, lockoutUntil: null } });
+    await tx.user.update({ where: { id: t.userId }, data: { passwordHash, failedLoginAttempts: 0, lockoutUntil: null, isEmailVerified: true } });
     await tx.session.deleteMany({ where: { userId: t.userId } }); // sign out everywhere
     return t.userId;
   });

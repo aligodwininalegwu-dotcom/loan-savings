@@ -82,6 +82,7 @@ model User {
   documents           Document[]
   facialVerifications FacialVerification[]
   resetTokens         PasswordResetToken[]
+  emailTokens         EmailVerificationToken[]
   sessions            Session[]
   auditLogs           AuditLog[]
 
@@ -114,6 +115,27 @@ model PasswordResetToken {
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Attempt counters, shared by every server instance. The key is a hash, so no addresses are stored.
+model RateLimit {
+  key     String   @id
+  count   Int      @default(1)
+  resetAt DateTime
+
+  @@index([resetAt])
 }
 
 model SavingsAccount {

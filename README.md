@@ -50,7 +50,7 @@ Password-reset emails: set `SMTP_USER` + `SMTP_PASS` (a Gmail address and a Goog
 - A webcam snapshot is not true liveness detection. For anti-spoofing, add AWS Face Liveness or FaceIO before calling `compareFaces`.
 
 ## Before going live (production checklist)
-- Replace the in-memory rate limiter in `src/lib/ratelimit.ts` with Redis/Upstash (serverless instances don't share memory).
+- Attempt limits are counted in the database (`src/lib/ratelimit.ts`), so all server instances share them. New customers must confirm their email before signing in.
 - Uploads live in Postgres (fine for a start). For heavy volume, move `src/lib/storage.ts` to S3 or Cloudinary.
 - Set a real email provider, `APP_URL` to your https domain, and a strong `ENCRYPTION_KEY`.
 - Change the seeded admin password; back up your database.

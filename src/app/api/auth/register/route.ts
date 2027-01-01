@@ -4,6 +4,7 @@ import { audit } from "@/lib/audit";
 import { fail, handler, json, limited } from "@/lib/http";
 import { hashPassword, passwordSchema } from "@/lib/password";
 import { PRIVACY_VERSION } from "@/lib/privacy";
+import { sendVerification } from "@/lib/verify-email";
 
 const schema = z.object({
   acceptPrivacy: z.literal(true, { message: "Please agree to the Privacy Notice" }),
@@ -15,7 +16,7 @@ const schema = z.object({
 });
 
 export const POST = handler(async (req) => {
-  const rl = limited(req, "register", 5, 60 * 60_000);
+  const rl = await limited(req, "register", 5, 60 * 60_000);
   if (rl) return rl;
   const d = schema.parse(await req.json());
 
@@ -34,5 +35,6 @@ export const POST = handler(async (req) => {
     },
   });
   await audit(req, user.id, "auth.register", "User", user.id, { privacyVersion: PRIVACY_VERSION });
+  await sendVerification(user.id, user.email);
   return json({ ok: true }, 201);
 });

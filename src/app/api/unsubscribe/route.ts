@@ -8,7 +8,7 @@ const schema = z.object({ u: z.string().min(1).max(40), s: z.string().min(20).ma
 
 // Works without signing in: the signature in the email link proves it's that person's link.
 export const POST = handler(async (req) => {
-  const rl = limited(req, "unsubscribe", 20, 15 * 60_000);
+  const rl = await limited(req, "unsubscribe", 20, 15 * 60_000);
   if (rl) return rl;
   const d = schema.parse(await req.json());
   if (!validSignature(d.u, d.s)) return fail("This link is not valid", 403);

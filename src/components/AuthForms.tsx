@@ -60,11 +60,17 @@ export function TwoFactorLoginForm() {
 }
 
 export function RegisterForm() {
-  const router = useRouter();
+  const [sentTo, setSentTo] = useState("");
   const f = useSubmit(async (d) => {
     await api("/api/auth/register", { method: "POST", json: { ...d, acceptPrivacy: d.acceptPrivacy === "on" } });
-    router.push("/login?registered=1");
+    setSentTo(d.email);
   });
+  if (sentTo) return (
+    <div className="space-y-4">
+      <Msg ok={`Almost done. We sent a link to ${sentTo}. Open it to confirm your email, then sign in. Check your spam folder too.`} />
+      <Link href="/login" className="btn w-full">Go to sign in</Link>
+    </div>
+  );
   return (
     <form onSubmit={f.onSubmit} className="space-y-4">
       <div className="grid grid-cols-2 gap-3">
@@ -114,6 +120,20 @@ export function ResetForm() {
       </Field>
       <Msg error={f.error} />
       <button className="btn w-full" disabled={f.busy || !token}>Set new password</button>
+    </form>
+  );
+}
+
+export function VerifyEmailForm() {
+  const token = useSearchParams().get("token") ?? "";
+  const [done, setDone] = useState(false);
+  const f = useSubmit(async () => { await api("/api/auth/verify-email", { method: "POST", json: { token } }); setDone(true); });
+  if (done) return <div className="space-y-4"><Msg ok="Your email is confirmed." /><Link href="/login" className="btn w-full">Sign in</Link></div>;
+  return (
+    <form onSubmit={f.onSubmit} className="space-y-4">
+      <p className="text-sm text-slate-600">Press the button to finish setting up your account.</p>
+      <Msg error={f.error} />
+      <button className="btn w-full" disabled={f.busy || !token}>Confirm my email</button>
     </form>
   );
 }

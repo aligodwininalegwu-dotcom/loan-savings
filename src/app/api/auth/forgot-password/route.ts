@@ -5,16 +5,18 @@ import { config } from "@/lib/config";
 import { randomToken, sha256 } from "@/lib/crypto";
 import { handler, json, limited } from "@/lib/http";
 import { sendMail } from "@/lib/mail";
+import { rateLimit } from "@/lib/ratelimit";
 
 const schema = z.object({ email: z.string().trim().toLowerCase().email() });
 
 export const POST = handler(async (req) => {
-  const rl = limited(req, "forgot", 5, 60 * 60_000);
+  const rl = await limited(req, "forgot", 5, 60 * 60_000);
   if (rl) return rl;
   const { email } = schema.parse(await req.json());
 
   const user = await db.user.findUnique({ where: { email } });
   if (user && user.isActive && !user.deletedAt) {
+    if (!(await rateLimit(`forgot-send:${user.id}`, 3, 60 * 60_000)).ok) return json({ ok: true });
     const token = randomToken(32);
     await db.passwordResetToken.updateMany({ where: { userId: user.id, usedAt: null }, data: { usedAt: new Date() } }); // one live token
     await db.passwordResetToken.create({

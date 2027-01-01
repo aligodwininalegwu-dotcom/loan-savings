@@ -14,7 +14,7 @@ export const POST = (req: Request, { params }: { params: Promise<{ id: string }>
   handler(async (r) => {
     const route = await params;
     const user = await requireApiUser();
-    const rl = limited(r, "repay", 10, 60 * 60_000, user.id);
+    const rl = await limited(r, "repay", 10, 60 * 60_000, user.id);
     if (rl) return rl;
 
     const loan = await db.loanApplication.findFirst({

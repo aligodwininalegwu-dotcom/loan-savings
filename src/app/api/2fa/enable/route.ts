@@ -10,7 +10,7 @@ const schema = z.object({ code: z.string().trim().length(6) });
 
 // Step 2: confirm a code from the authenticator app, turn 2FA on, return backup codes ONCE.
 export const POST = handler(async (req) => {
-  const rl = limited(req, "2fa-enable", 10, 15 * 60_000);
+  const rl = await limited(req, "2fa-enable", 10, 15 * 60_000);
   if (rl) return rl;
   const user = await requireApiUser({ allowUnenrolledAdmin: true });
   const { code } = schema.parse(await req.json());

@@ -12,7 +12,7 @@ const schema = z.object({ code: z.string().trim().min(6).max(12) });
 export const POST = handler(async (req) => {
   const s = await getSession();
   if (!s) return fail("Not signed in", 401);
-  const rl = limited(req, "2fa-login", 5, 15 * 60_000, s.userId);
+  const rl = await limited(req, "2fa-login", 5, 15 * 60_000, s.userId);
   if (rl) return rl;
   const { code } = schema.parse(await req.json());
   const u = s.user;

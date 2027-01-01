@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { sendSavingsReminders } from "@/lib/reminders";
+import { clearExpiredLimits } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -11,6 +12,7 @@ export async function GET(req: Request) {
   if (secret && req.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "Not allowed" }, { status: 401 });
   try {
     await sendSavingsReminders();
+    await clearExpiredLimits();
     return NextResponse.json({ ok: true }); // no counts: this address is public
   } catch (e) {
     console.error("[reminders]", (e as Error).message);

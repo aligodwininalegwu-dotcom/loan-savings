@@ -13,7 +13,7 @@ const amount = z.coerce.number().min(1000, "Minimum deposit is ₦1,000").max(10
 // "I have transferred": receipt + amount, stays PENDING until an admin verifies it.
 export const POST = handler(async (req) => {
   const user = await requireApiUser();
-  const rl = limited(req, "savings", 10, 60 * 60_000, user.id);
+  const rl = await limited(req, "savings", 10, 60 * 60_000, user.id);
   if (rl) return rl;
 
   const form = await req.formData();

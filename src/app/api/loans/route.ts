@@ -39,7 +39,7 @@ export const maxDuration = 60; // the first face check after a quiet spell loads
 
 export const POST = handler(async (req) => {
   const user = await requireApiUser();
-  const rl = limited(req, "loan", 5, 60 * 60_000, user.id);
+  const rl = await limited(req, "loan", 5, 60 * 60_000, user.id);
   if (rl) return rl;
 
   // Eligibility is checked on the server; the UI check is only a convenience.

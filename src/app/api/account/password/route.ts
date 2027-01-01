@@ -11,7 +11,7 @@ const schema = z.object({ current: z.string().min(1, "Enter your current passwor
 
 export const POST = handler(async (req) => {
   const user = await requireApiUser();
-  const rl = limited(req, "change-password", 5, 15 * 60_000, user.id);
+  const rl = await limited(req, "change-password", 5, 15 * 60_000, user.id);
   if (rl) return rl;
   const { current, password } = schema.parse(await req.json());
 

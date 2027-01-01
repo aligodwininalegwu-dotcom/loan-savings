@@ -22,7 +22,7 @@ const schema = z.object({
 export const POST = handler(async (req) => {
   const user = await requireApiUser();
   // This also caps password guessing from a signed-in browser.
-  const rl = limited(req, "withdraw", 6, 15 * 60_000, user.id);
+  const rl = await limited(req, "withdraw", 6, 15 * 60_000, user.id);
   if (rl) return rl;
   const d = schema.parse(await req.json());
 

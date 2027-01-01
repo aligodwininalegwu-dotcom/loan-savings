@@ -13,8 +13,8 @@ export function clientInfo(req: Request) {
 }
 
 /** Returns a 429 response if over the limit, otherwise null. */
-export function limited(req: Request, bucket: string, limit: number, windowMs: number, extra = "") {
-  const r = rateLimit(`${bucket}:${clientInfo(req).ip}:${extra}`, limit, windowMs);
+export async function limited(req: Request, bucket: string, limit: number, windowMs: number, extra = "") {
+  const r = await rateLimit(`${bucket}:${clientInfo(req).ip}:${extra}`, limit, windowMs);
   return r.ok ? null : NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429, headers: { "Retry-After": String(r.retryAfter) } });
 }
 

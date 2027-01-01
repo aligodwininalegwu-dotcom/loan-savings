@@ -27,6 +27,7 @@ const due = (now: Date) => ({
   isActive: true,
   deletedAt: null,
   remindersOptOut: false,
+  isEmailVerified: true,
   createdAt: { lte: new Date(now.getTime() - EVERY) },
   savingsTransactions: { none: { status: { in: ["PENDING" as const, "VERIFIED" as const] } } },
   OR: [{ lastSavingsReminderAt: null }, { lastSavingsReminderAt: { lte: new Date(now.getTime() - EVERY) } }],
