@@ -1,6 +1,6 @@
 // npm run backup  -  saves an encrypted copy of the whole database to this computer.
-// Retries if the network drops. If it still fails, a note appears next to the project folder (the Desktop).
-import { appendFileSync, copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, unlinkSync, writeFileSync } from "fs";
+// Retries if the network drops. If it still fails, a note appears on the Desktop.
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, unlinkSync, writeFileSync } from "fs";
 import { homedir } from "os";
 import path from "path";
 import { PrismaClient } from "@prisma/client";
@@ -11,7 +11,9 @@ const KEEP = 30;
 const ATTEMPTS = 5;
 // The first copy stays outside the project. BACKUP_COPY_DIR (optional, in .env) gets a second copy, e.g. in OneDrive or on a flash drive.
 const dir = process.env.BACKUP_DIR || path.join(homedir(), "KratosVaultBackups");
-const alert = path.resolve("..", "Kratos Vault backup FAILED.txt");
+// On the Desktop, where it will be seen (OneDrive's Desktop if this PC uses it).
+const desktop = [process.env.OneDrive, homedir()].filter(Boolean).map((d) => path.join(d as string, "Desktop")).find((d) => existsSync(d)) ?? homedir();
+const alert = path.join(desktop, "Kratos Vault backup FAILED.txt");
 
 function log(line: string) {
   console.log(line);
